@@ -1,0 +1,5 @@
+/* SolverDashboard Styles */
+
+.solver-dashboard {
+  min-height: calc(100vh - 80px);
+}

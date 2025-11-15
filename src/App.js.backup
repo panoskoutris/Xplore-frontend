@@ -1,0 +1,28 @@
+/**
+ * App Component
+ * Root application component
+ */
+
+import React from 'react';
+import AppRouter from './router/AppRouter.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { StoryProvider } from './context/StoryContext.jsx';
+import './App.css';
+
+/**
+ * Main App component
+ */
+function App() {
+  return (
+    <AuthProvider>
+      <StoryProvider>
+        <div className="app">
+          <AppRouter />
+        </div>
+      </StoryProvider>
+    </AuthProvider>
+  );
+}
+
+export default App;
+
