@@ -1,11 +1,64 @@
-﻿import React from 'react';
+﻿/**
+ * App Component - Main application entry point
+ * Handles routing and theme setup
+ */
+
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { StoryProvider } from './context/StoryContext';
+import { Navbar } from './components';
+import {
+  HomePage,
+  LoginPage,
+  RoleSelectionPage,
+  StorySelectionPage,
+  StoryViewPage,
+  GamemasterDashboard,
+  SolverDashboard
+} from './pages';
+import StoryPanelPage from './pages/StoryPanelPage';
+import AnswerRiddlePage from './pages/AnswerRiddlePage';
+import RiddleOptionsPage from './pages/RiddleOptionsPage';
+import CreateRiddlesPage from './pages/CreateRiddlesPage';
+import './App.css';
 
 function App() {
   return (
-    <div style={{padding: '20px', textAlign: 'center'}}>
-      <h1>Xplore App - Test</h1>
-      <p>If you see this, React is working!</p>
-    </div>
+    <AuthProvider>
+      <StoryProvider>
+        <Router>
+          <div className="app">
+            <Navbar />
+            <main className="app-main">
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={<HomePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<LoginPage isRegister={true} />} />
+                <Route path="/role-selection" element={<RoleSelectionPage />} />
+
+                {/* Solver Routes */}
+                <Route path="/solver" element={<SolverDashboard />} />
+                <Route path="/stories" element={<StorySelectionPage />} />
+                <Route path="/story/:storyId" element={<StoryViewPage />} />
+                <Route path="/story/:storyId/panel" element={<StoryPanelPage />} />
+                <Route path="/riddle/:riddleId/answer" element={<AnswerRiddlePage />} />
+
+                {/* Gamemaster Routes */}
+                <Route path="/gamemaster" element={<GamemasterDashboard />} />
+                <Route path="/gamemaster/riddles" element={<RiddleOptionsPage />} />
+                <Route path="/gamemaster/riddles/database" element={<div>Database Riddles (To be implemented)</div>} />
+                <Route path="/gamemaster/create-riddle" element={<CreateRiddlesPage />} />
+
+                {/* Fallback */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </main>
+          </div>
+        </Router>
+      </StoryProvider>
+    </AuthProvider>
   );
 }
 

@@ -77,6 +77,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   /**
+   * Update user role
+   * @param {string} role - User role (gamemaster or solver)
+   */
+  const updateUserRole = async (role) => {
+    const updatedUser = { ...user, role };
+    setUser(updatedUser);
+    saveUser(updatedUser);
+    return Promise.resolve();
+  };
+
+  /**
    * Check if user is gamemaster
    * @returns {boolean}
    */
@@ -108,6 +119,7 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     updateUser,
+    updateUserRole,
     isGamemaster,
     isSolver,
     hasRole
