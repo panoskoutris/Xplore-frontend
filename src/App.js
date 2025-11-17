@@ -5,9 +5,9 @@
 
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { StoryProvider } from './context/StoryContext';
-import { Navbar } from './components';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { StoryProvider } from './context/StoryContext.jsx';
+import { Navbar } from './components/index.js';
 import {
   HomePage,
   LoginPage,
@@ -16,11 +16,11 @@ import {
   StoryViewPage,
   GamemasterDashboard,
   SolverDashboard
-} from './pages';
-import StoryPanelPage from './pages/StoryPanelPage';
-import AnswerRiddlePage from './pages/AnswerRiddlePage';
-import RiddleOptionsPage from './pages/RiddleOptionsPage';
-import CreateRiddlesPage from './pages/CreateRiddlesPage';
+} from './pages/index.js';
+import StoryPanelPage from './pages/StoryPanelPage.jsx';
+import AnswerRiddlePage from './pages/AnswerRiddlePage.jsx';
+import RiddleOptionsPage from './pages/RiddleOptionsPage.jsx';
+import CreateRiddlesPage from './pages/CreateRiddlesPage.jsx';
 import './App.css';
 
 function App() {

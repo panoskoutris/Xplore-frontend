@@ -3,7 +3,7 @@
  * Provides authentication state and methods throughout the app
  */
 
-import React, { createContext, useState, useEffect, useContext } from 'prop-types';
+import React, { createContext, useState, useEffect, useContext } from 'react';
 import { saveToken, saveUser, getToken, getUser, clearAuth } from '../utils/storage';
 import { ROLES } from '../utils/constants';
 
