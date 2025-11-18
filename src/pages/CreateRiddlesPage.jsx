@@ -12,7 +12,6 @@ import './CreateRiddlesPage.css';
 
 const CreateRiddlesPage = () => {
   const navigate = useNavigate();
-  const { request } = useApi();
   const { showSuccess, showError } = useNotification();
 
   const [loading, setLoading] = useState(false);

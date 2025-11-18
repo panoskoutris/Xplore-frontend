@@ -150,19 +150,26 @@ export const removeCurrentStory = () => {
 };
 
 /**
- * Save current panel
- * @param {number} panelId - Panel ID
+ * Save current panel data
+ * @param {Object} panel - Panel data
  */
-export const saveCurrentPanel = (panelId) => {
-  Storage.set(STORAGE_KEYS.CURRENT_PANEL, panelId);
+export const saveCurrentPanel = (panel) => {
+  Storage.set(STORAGE_KEYS.CURRENT_PANEL, panel);
 };
 
 /**
- * Get current panel
- * @returns {number|null} - Panel ID or null
+ * Get current panel data
+ * @returns {Object|null} - Panel data or null
  */
 export const getCurrentPanel = () => {
   return Storage.get(STORAGE_KEYS.CURRENT_PANEL);
+};
+
+/**
+ * Remove current panel data
+ */
+export const removeCurrentPanel = () => {
+  Storage.remove(STORAGE_KEYS.CURRENT_PANEL);
 };
 
 /**

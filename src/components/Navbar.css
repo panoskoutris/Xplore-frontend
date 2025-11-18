@@ -33,7 +33,13 @@
 }
 
 .navbar-logo {
-  font-size: 1.75rem;
+  height: 50px;
+  width: auto;
+  transition: transform 0.2s ease;
+}
+
+.navbar-logo:hover {
+  transform: scale(1.05);
 }
 
 .navbar-title {
