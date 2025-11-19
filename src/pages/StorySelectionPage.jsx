@@ -12,7 +12,7 @@ import './StorySelectionPage.css';
 
 const StorySelectionPage = () => {
   const [stories, setStories] = useState([]);
-  const { user } = useAuth();
+  const { user, isGamemaster } = useAuth();
   const { loading, execute } = useApi();
   const { startStory } = useStory();
   const navigate = useNavigate();
@@ -70,11 +70,13 @@ const StorySelectionPage = () => {
                 </div>
               </Card>
             ))}
-            <div className="riddle-button-container">
-              <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-                + Riddle Options
-              </Button>
-            </div>
+            {isGamemaster() && (
+              <div className="riddle-button-container">
+                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+                  + Riddle Options
+                </Button>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -82,11 +84,13 @@ const StorySelectionPage = () => {
               <p>No stories available at the moment.</p>
               <Button onClick={loadStories}>Refresh</Button>
             </div>
-            <div className="riddle-button-container">
-              <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-                + Riddle Options
-              </Button>
-            </div>
+            {isGamemaster() && (
+              <div className="riddle-button-container">
+                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+                  + Riddle Options
+                </Button>
+              </div>
+            )}
           </>
         )}
       </div>
