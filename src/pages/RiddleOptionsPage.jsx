@@ -15,17 +15,24 @@ const RiddleOptionsPage = () => {
   const options = [
     {
       id: 'database',
-      title: '📚 Use Database Riddles',
+      title: ' Use Database Riddles',
       description: 'Choose from our extensive library of curated educational riddles',
       icon: '📚',
       action: () => navigate('/gamemaster/riddles/database')
     },
     {
       id: 'create',
-      title: '✏️ Create Custom Riddle',
+      title: ' Create Custom Riddle',
       description: 'Create your own unique riddle tailored to your story',
       icon: '✏️',
       action: () => navigate('/gamemaster/create-riddle')
+    }, 
+    {
+      id: 'default',
+      title: ' Choose Default Riddles',
+      description: 'Proceed with the default riddles for the selected story',
+      icon: '🎲',
+      action: () => navigate('/gamemaster/riddles/default')
     }
   ];
 

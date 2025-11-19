@@ -87,8 +87,8 @@ const GamemasterDashboard = () => {
       <div className="dashboard-header">
         <h1>Game Master Dashboard</h1>
         <div className="dashboard-actions">
-          <Button variant="primary" onClick={() => setShowRiddleModal(true)}>
-            + Create Riddle
+          <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+            + Riddle Options
           </Button>
           <Button variant="secondary" onClick={() => setShowInviteModal(true)}>
             📨 Send Invitation
