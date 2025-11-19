@@ -14,8 +14,7 @@ import {
   RoleSelectionPage,
   StorySelectionPage,
   StoryViewPage,
-  GamemasterDashboard,
-  SolverDashboard
+  GamemasterDashboard
 } from './pages/index.js';
 import StoryPanelPage from './pages/StoryPanelPage.jsx';
 import AnswerRiddlePage from './pages/AnswerRiddlePage.jsx';
@@ -39,7 +38,7 @@ function App() {
                 <Route path="/role-selection" element={<RoleSelectionPage />} />
 
                 {/* Solver Routes */}
-                <Route path="/solver" element={<SolverDashboard />} />
+                <Route path="/solver" element={<StorySelectionPage />} />
                 <Route path="/stories" element={<StorySelectionPage />} />
                 <Route path="/story/:storyId" element={<StoryViewPage />} />
                 <Route path="/story/:storyId/panel" element={<StoryPanelPage />} />

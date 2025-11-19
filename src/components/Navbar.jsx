@@ -43,20 +43,7 @@ const Navbar = () => {
                 Logout
               </Button>
             </>
-          ) : (
-            <>
-              <Link to="/login">
-                <Button variant="ghost" size="small">
-                  Login
-                </Button>
-              </Link>
-              <Link to="/register">
-                <Button variant="primary" size="small">
-                  Sign Up
-                </Button>
-              </Link>
-            </>
-          )}
+          ) : null}
         </div>
       </div>
     </nav>

@@ -7,6 +7,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import { Button, Card } from '../components';
+import RoleSelectionPage from './RoleSelectionPage';
 import './HomePage.css';
 
 const HomePage = () => {
@@ -36,9 +37,6 @@ const HomePage = () => {
             <Button variant="primary" size="large" onClick={() => navigate('/login')}>
               Get Started
             </Button>
-            <Button variant="ghost" size="large" onClick={() => navigate('/register')}>
-              Sign Up
-            </Button>
           </div>
         </div>
 
@@ -58,32 +56,7 @@ const HomePage = () => {
   }
 
   // If authenticated but no role, show role selection
-  return (
-    <div className="homepage">
-      <div className="role-selection">
-        <h2>Choose Your Role</h2>
-        <p>Select how you want to experience Xplore</p>
-        <div className="role-cards">
-          <Card 
-            title="🎮 Game Master" 
-            clickable 
-            hoverable
-            onClick={() => navigate('/role-selection?role=gamemaster')}
-          >
-            <p>Create and manage stories with custom riddles. Invite solvers to your stories.</p>
-          </Card>
-          <Card 
-            title="🧠 Solver" 
-            clickable 
-            hoverable
-            onClick={() => navigate('/role-selection?role=solver')}
-          >
-            <p>Solve riddles and progress through engaging educational stories.</p>
-          </Card>
-        </div>
-      </div>
-    </div>
-  );
+  return <RoleSelectionPage />;
 };
 
 export default HomePage;
