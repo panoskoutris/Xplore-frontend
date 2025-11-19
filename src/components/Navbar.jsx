@@ -25,12 +25,11 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="navbar-container">
         <Link to="/" className="navbar-brand">
-          <span className="navbar-logo">🎯</span>
           <span className="navbar-title">Xplore</span>
         </Link>
 
         <div className="navbar-menu">
-          {isAuthenticated ? (
+          {isAuthenticated && (
             <>
               <span className="navbar-user">
                 👤 {user?.name || 'User'}
@@ -43,19 +42,6 @@ const Navbar = () => {
               <Button variant="ghost" size="small" onClick={handleLogout}>
                 Logout
               </Button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">
-                <Button variant="ghost" size="small">
-                  Login
-                </Button>
-              </Link>
-              <Link to="/register">
-                <Button variant="primary" size="small">
-                  Sign Up
-                </Button>
-              </Link>
             </>
           )}
         </div>

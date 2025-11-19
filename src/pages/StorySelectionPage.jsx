@@ -48,32 +48,46 @@ const StorySelectionPage = () => {
 
       <div className="stories-grid">
         {stories.length > 0 ? (
-          stories.map((story) => (
-            <Card
-              key={story.id}
-              title={story.title}
-              subtitle={`Difficulty: ${story.difficulty || 'Medium'}`}
-              hoverable
-              clickable
-              onClick={() => handleSelectStory(story)}
-              footer={
-                <Button variant="primary" fullWidth>
-                  Start Story
-                </Button>
-              }
-            >
-              <p>{story.description || 'An exciting educational adventure awaits!'}</p>
-              <div className="story-meta">
-                <span>📖 {story.panels?.length || 0} Panels</span>
-                <span>🧩 {story.riddles?.length || 0} Riddles</span>
-              </div>
-            </Card>
-          ))
+          <>
+            {stories.map((story) => (
+              <Card
+                key={story.id}
+                title={story.title}
+                subtitle={`Difficulty: ${story.difficulty || 'Medium'}`}
+                hoverable
+                clickable
+                onClick={() => handleSelectStory(story)}
+                footer={
+                  <Button variant="primary" fullWidth>
+                    Start Story
+                  </Button>
+                }
+              >
+                <p>{story.description || 'An exciting educational adventure awaits!'}</p>
+                <div className="story-meta">
+                  <span>📖 {story.panels?.length || 0} Panels</span>
+                  <span>🧩 {story.riddles?.length || 0} Riddles</span>
+                </div>
+              </Card>
+            ))}
+            <div className="riddle-button-container">
+              <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+                + Riddle Options
+              </Button>
+            </div>
+          </>
         ) : (
-          <div className="no-stories">
-            <p>No stories available at the moment.</p>
-            <Button onClick={loadStories}>Refresh</Button>
-          </div>
+          <>
+            <div className="no-stories">
+              <p>No stories available at the moment.</p>
+              <Button onClick={loadStories}>Refresh</Button>
+            </div>
+            <div className="riddle-button-container">
+              <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+                + Riddle Options
+              </Button>
+            </div>
+          </>
         )}
       </div>
     </div>

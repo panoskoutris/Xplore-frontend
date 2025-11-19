@@ -49,6 +49,12 @@
   margin-bottom: 1rem;
 }
 
+.riddle-button-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 3rem;
+}
+
 @media (max-width: 768px) {
   .story-selection-page {
     padding: 2rem 1rem;
