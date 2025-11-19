@@ -1,185 +1,163 @@
 /**
  * StoryViewPage Component
- * View story panels and solve riddles
+ * Displays story information and preview before entering
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth, useApi, useStory, useNotification } from '../hooks';
-import { panelApi, answerApi, hintApi } from '../api';
-import { Button, Card, Input, Modal, Loader } from '../components';
+import { Button, Card, Loader } from '../components';
+import InvitationModal from '../components/InvitationModal';
+import { storyApi } from '../api';
 import './StoryViewPage.css';
 
 const StoryViewPage = () => {
   const { storyId } = useParams();
-  const { user } = useAuth();
-  const { currentStory, currentPanel, goToPanel, incrementAttempts } = useStory();
-  const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
-
-  const [panels, setPanels] = useState([]);
-  const [currentPanelIndex, setCurrentPanelIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [showHintModal, setShowHintModal] = useState(false);
-  const [currentHint, setCurrentHint] = useState(null);
-
-  const { loading, execute } = useApi();
+  const [story, setStory] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showInvitation, setShowInvitation] = useState(false);
 
   useEffect(() => {
-    loadPanels();
+    const fetchStory = async () => {
+      try {
+        setLoading(true);
+        const response = await storyApi.getStory(storyId);
+        setStory(response.data);
+      } catch (err) {
+        setError(err.message || 'Failed to load story');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (storyId) {
+      fetchStory();
+    }
   }, [storyId]);
 
-  const loadPanels = async () => {
-    try {
-      const data = await execute(() => panelApi.getAllPanels(user.id, storyId));
-      setPanels(data || []);
-      if (data && data.length > 0) {
-        goToPanel(data[0]);
-      }
-    } catch (error) {
-      console.error('Failed to load panels:', error);
-    }
+  const handleStartStory = () => {
+    navigate(`/story/${storyId}/panel`);
   };
 
-  const handleSubmitAnswer = async () => {
-    if (!answer.trim()) {
-      showError('Please enter an answer');
-      return;
-    }
-
-    try {
-      const riddleId = currentPanel?.riddle_id || 1;
-      await execute(() =>
-        answerApi.submitAnswer(user.id, storyId, riddleId, {
-          answerText: answer,
-          attemptNumber: 1
-        })
-      );
-
-      showSuccess('Correct! Moving to next panel...');
-      incrementAttempts();
-      setAnswer('');
-
-      // Move to next panel
-      if (currentPanelIndex < panels.length - 1) {
-        const nextIndex = currentPanelIndex + 1;
-        setCurrentPanelIndex(nextIndex);
-        goToPanel(panels[nextIndex]);
-      } else {
-        showSuccess('Story completed!');
-        navigate('/solver');
-      }
-    } catch (error) {
-      showError('Incorrect answer. Try again!');
-      incrementAttempts();
-    }
+  const handleInviteSolver = () => {
+    setShowInvitation(true);
   };
 
-  const handleRequestHint = async () => {
-    try {
-      const riddleId = currentPanel?.riddle_id || 1;
-      const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
-      setCurrentHint(data);
-      setShowHintModal(true);
-    } catch (error) {
-      showError('Failed to get hint');
-    }
-  };
-
-  const handleNextPanel = () => {
-    if (currentPanelIndex < panels.length - 1) {
-      const nextIndex = currentPanelIndex + 1;
-      setCurrentPanelIndex(nextIndex);
-      goToPanel(panels[nextIndex]);
-    }
-  };
-
-  const handlePreviousPanel = () => {
-    if (currentPanelIndex > 0) {
-      const prevIndex = currentPanelIndex - 1;
-      setCurrentPanelIndex(prevIndex);
-      goToPanel(panels[prevIndex]);
-    }
-  };
-
-  if (loading && panels.length === 0) {
-    return <Loader fullScreen text="Loading story..." />;
+  if (loading) {
+    return (
+      <div className="story-view-loading">
+        <Loader size="large" />
+      </div>
+    );
   }
 
-  const panel = panels[currentPanelIndex];
+  if (error) {
+    return (
+      <div className="story-view-error">
+        <h2>Error Loading Story</h2>
+        <p>{error}</p>
+        <Button onClick={() => navigate('/solver')}>Back to Stories</Button>
+      </div>
+    );
+  }
+
+  if (!story) {
+    return (
+      <div className="story-view-error">
+        <h2>Story Not Found</h2>
+        <Button onClick={() => navigate('/solver')}>Back to Stories</Button>
+      </div>
+    );
+  }
 
   return (
     <div className="story-view-page">
-      <div className="story-header">
-        <Button variant="ghost" onClick={() => navigate('/solver')}>
-          ← Back to Stories
+      <div className="story-view-header">
+        <Button
+          variant="ghost"
+          size="small"
+          onClick={() => navigate(-1)}
+        >
+          ← Back
         </Button>
-        <span className="panel-indicator">
-          Panel {currentPanelIndex + 1} of {panels.length}
-        </span>
       </div>
 
-      {panel && (
-        <Card className="story-panel">
-          <h2>{panel.title || `Panel ${panel.order}`}</h2>
-          <div className="panel-content">
-            <p>{panel.content}</p>
-          </div>
+      <div className="story-view-container">
+        <div className="story-view-main">
+          <Card className="story-view-card">
+            <div className="story-view-hero">
+              {story.image && (
+                <img src={story.image} alt={story.title} className="story-view-image" />
+              )}
+            </div>
 
-          {panel.hasRiddle && (
-            <div className="riddle-section">
-              <h3>🧩 Riddle</h3>
-              <p className="riddle-text">{panel.riddleContent || 'Solve this riddle to continue...'}</p>
+            <div className="story-view-content">
+              <h1 className="story-view-title">{story.title}</h1>
 
-              <div className="answer-section">
-                <Input
-                  label="Your Answer"
-                  name="answer"
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Enter your answer..."
-                />
-                <div className="answer-actions">
-                  <Button variant="primary" onClick={handleSubmitAnswer}>
-                    Submit Answer
-                  </Button>
-                  <Button variant="secondary" onClick={handleRequestHint}>
-                    💡 Get Hint
-                  </Button>
+              <p className="story-view-description">
+                {story.description}
+              </p>
+
+              <div className="story-view-info">
+                <div className="story-info-item">
+                  <span className="story-info-label">Author:</span>
+                  <span className="story-info-value">{story.author || 'Xplore Team'}</span>
                 </div>
+
+                <div className="story-info-item">
+                  <span className="story-info-label">Difficulty:</span>
+                  <span className={`story-difficulty ${story.difficulty?.toLowerCase() || 'medium'}`}>
+                    {story.difficulty || 'Medium'}
+                  </span>
+                </div>
+
+                {story.estimatedTime && (
+                  <div className="story-info-item">
+                    <span className="story-info-label">Estimated Time:</span>
+                    <span className="story-info-value">~{story.estimatedTime} min</span>
+                  </div>
+                )}
+
+                {story.riddleCount && (
+                  <div className="story-info-item">
+                    <span className="story-info-label">Riddles:</span>
+                    <span className="story-info-value">{story.riddleCount}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="story-view-actions">
+                <Button
+                  variant="primary"
+                  size="large"
+                  fullWidth
+                  onClick={handleStartStory}
+                >
+                  Start Story
+                </Button>
               </div>
             </div>
-          )}
+          </Card>
+        </div>
 
-          <div className="panel-navigation">
-            <Button
-              variant="ghost"
-              onClick={handlePreviousPanel}
-              disabled={currentPanelIndex === 0}
-            >
-              ← Previous
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleNextPanel}
-              disabled={currentPanelIndex === panels.length - 1}
-            >
-              Next →
-            </Button>
+        {story.content && (
+          <div className="story-view-sidebar">
+            <Card>
+              <h3>Story Summary</h3>
+              <div className="story-summary" dangerouslySetInnerHTML={{ __html: story.content }} />
+            </Card>
           </div>
-        </Card>
-      )}
+        )}
+      </div>
 
-      <Modal
-        isOpen={showHintModal}
-        onClose={() => setShowHintModal(false)}
-        title="💡 Hint"
-      >
-        <p>{currentHint?.hintContent || 'Here\'s a hint to help you...'}</p>
-        <Button variant="primary" onClick={() => setShowHintModal(false)} fullWidth>
-          Got it!
-        </Button>
-      </Modal>
+      {showInvitation && (
+        <InvitationModal
+          storyId={storyId}
+          storyTitle={story.title}
+          onClose={() => setShowInvitation(false)}
+        />
+      )}
     </div>
   );
 };

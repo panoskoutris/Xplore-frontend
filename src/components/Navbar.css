@@ -33,8 +33,17 @@
 }
 
 .navbar-logo {
-  height: 50px;
-  width: auto;
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #5b21b6 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  padding: 0.5rem 1rem;
+  background-color: #f9fafb;
+  border-radius: 0.5rem;
+  display: inline-block;
   transition: transform 0.2s ease;
 }
 

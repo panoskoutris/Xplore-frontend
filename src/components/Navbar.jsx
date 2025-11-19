@@ -25,7 +25,7 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="navbar-container">
         <Link to="/" className="navbar-brand">
-          <img src="/logo.png" alt="Xplore Logo" className="navbar-logo" />
+          <span className="navbar-logo">Xplore</span>
         </Link>
 
         <div className="navbar-menu">
