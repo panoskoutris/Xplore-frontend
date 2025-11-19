@@ -25,7 +25,8 @@ const Navbar = () => {
     <nav className="navbar">
       <div className="navbar-container">
         <Link to="/" className="navbar-brand">
-          <span className="navbar-logo">Xplore</span>
+          <span className="navbar-logo">🎯</span>
+          <span className="navbar-title">Xplore</span>
         </Link>
 
         <div className="navbar-menu">
@@ -43,7 +44,20 @@ const Navbar = () => {
                 Logout
               </Button>
             </>
-          ) : null}
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost" size="small">
+                  Login
+                </Button>
+              </Link>
+              <Link to="/register">
+                <Button variant="primary" size="small">
+                  Sign Up
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </nav>
