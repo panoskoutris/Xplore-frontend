@@ -2,7 +2,7 @@
  * StoryViewPage Component
  * Displays story information and preview before entering
  */
-
+import { useAuth } from '../hooks';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button, Card, Loader } from '../components';
@@ -17,12 +17,13 @@ const StoryViewPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showInvitation, setShowInvitation] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchStory = async () => {
       try {
         setLoading(true);
-        const response = await storyApi.getStory(storyId);
+        const response = await storyApi.getStoryById(user.id, storyId);
         setStory(response.data);
       } catch (err) {
         setError(err.message || 'Failed to load story');
