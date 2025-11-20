@@ -70,9 +70,10 @@ const LoginPage = ({ isRegister = false }) => {
     setLoading(true);
 
     try {
-      // Mock login/registration - in real app, call API
+      // TEMPORARY: Using fixed user ID for testing until backend auth is ready
+      // TODO: Replace with real API call to /api/login or /api/register
       const mockUser = {
-        id: Date.now(),
+        id: 1, // Fixed ID instead of timestamp - matches backend database
         name: isRegister ? formData.name : formData.email.split('@')[0],
         email: formData.email,
         age: isRegister ? parseInt(formData.age) : null,
@@ -80,8 +81,9 @@ const LoginPage = ({ isRegister = false }) => {
         role: null
       };
 
-      const mockToken = 'mock_jwt_token_' + Date.now();
+      const mockToken = 'mock_jwt_token_for_testing';
 
+      console.log('🔐 Mock login with user ID:', mockUser.id);
       login(mockUser, mockToken);
       showSuccess(isRegister ? 'Account created successfully!' : 'Login successful!');
       navigate('/');

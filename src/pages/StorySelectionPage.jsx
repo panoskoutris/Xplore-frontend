@@ -19,10 +19,53 @@ const StorySelectionPage = () => {
 
   const loadStories = async () => {
     try {
+      console.log('📚 Loading stories for user:', user?.id);
       const data = await execute(() => storyApi.getAllStories(user.id));
+      console.log('✅ Stories loaded:', data);
       setStories(data || []);
     } catch (error) {
-      console.error('Failed to load stories:', error);
+      console.error('❌ Failed to load stories:', error);
+      
+      // Fallback mock data for testing until backend is ready
+      console.log('⚠️ Using mock stories as fallback');
+      const mockStories = [
+        {
+          id: 1,
+          title: 'The Mystery of the Ancient Temple',
+          description: 'Explore an ancient temple filled with riddles and secrets. Test your problem-solving skills!',
+          difficulty: 'Medium',
+          panels: [
+            { id: 1, content: 'You stand before an ancient temple...', order: 1 },
+            { id: 2, content: 'The door opens to reveal...', order: 2 }
+          ],
+          riddles: [
+            { id: 1, riddle_content: 'What has keys but no locks?' }
+          ]
+        },
+        {
+          id: 2,
+          title: 'Adventures in Mathematics',
+          description: 'A journey through the world of numbers, equations, and mathematical thinking.',
+          difficulty: 'Easy',
+          panels: [
+            { id: 3, content: 'Welcome to the land of numbers...', order: 1 }
+          ],
+          riddles: [
+            { id: 2, riddle_content: 'What is 2 + 2?' }
+          ]
+        },
+        {
+          id: 3,
+          title: 'The Science Quest',
+          description: 'Discover the wonders of science through interactive experiments and challenges.',
+          difficulty: 'Hard',
+          panels: [
+            { id: 4, content: 'In the laboratory...', order: 1 }
+          ],
+          riddles: []
+        }
+      ];
+      setStories(mockStories);
     }
   };
 
