@@ -1,4 +1,4 @@
-/**
+﻿/**
  * StorySelectionPage Component
  * Choose and start a story
  */
@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth, useApi, useStory } from '../hooks';
 import { storyApi } from '../api';
 import { Button, Card, Loader } from '../components';
+import { mockStories } from '../utils/mockData.js';
 import './StorySelectionPage.css';
 
 const StorySelectionPage = () => {
@@ -19,52 +20,20 @@ const StorySelectionPage = () => {
 
   const loadStories = async () => {
     try {
-      console.log('📚 Loading stories for user:', user?.id);
+      // Check if user exists before making API call
+      if (!user || !user.id) {
+        console.log('No user found, loading mock stories');
+        setStories(mockStories);
+        return;
+      }
+
+      console.log('Loading stories for user:', user.id);
       const data = await execute(() => storyApi.getAllStories(user.id));
-      console.log('✅ Stories loaded:', data);
-      setStories(data || []);
+      console.log('Stories loaded:', data);
+      setStories(data || mockStories);
     } catch (error) {
-      console.error('❌ Failed to load stories:', error);
-      
-      // Fallback mock data for testing until backend is ready
-      console.log('⚠️ Using mock stories as fallback');
-      const mockStories = [
-        {
-          id: 1,
-          title: 'The Mystery of the Ancient Temple',
-          description: 'Explore an ancient temple filled with riddles and secrets. Test your problem-solving skills!',
-          difficulty: 'Medium',
-          panels: [
-            { id: 1, content: 'You stand before an ancient temple...', order: 1 },
-            { id: 2, content: 'The door opens to reveal...', order: 2 }
-          ],
-          riddles: [
-            { id: 1, riddle_content: 'What has keys but no locks?' }
-          ]
-        },
-        {
-          id: 2,
-          title: 'Adventures in Mathematics',
-          description: 'A journey through the world of numbers, equations, and mathematical thinking.',
-          difficulty: 'Easy',
-          panels: [
-            { id: 3, content: 'Welcome to the land of numbers...', order: 1 }
-          ],
-          riddles: [
-            { id: 2, riddle_content: 'What is 2 + 2?' }
-          ]
-        },
-        {
-          id: 3,
-          title: 'The Science Quest',
-          description: 'Discover the wonders of science through interactive experiments and challenges.',
-          difficulty: 'Hard',
-          panels: [
-            { id: 4, content: 'In the laboratory...', order: 1 }
-          ],
-          riddles: []
-        }
-      ];
+      console.error('Failed to load stories:', error);
+      console.log('Using mock stories as fallback');
       setStories(mockStories);
     }
   };
@@ -72,9 +41,10 @@ const StorySelectionPage = () => {
   useEffect(() => {
     loadStories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user]);
 
   const handleSelectStory = (story) => {
+    console.log('Selected story:', story);
     startStory(story);
     navigate(`/story/${story.id}`);
   };
@@ -109,33 +79,17 @@ const StorySelectionPage = () => {
               >
                 <p>{story.description || 'An exciting educational adventure awaits!'}</p>
                 <div className="story-meta">
-                  <span>📖 {story.panels?.length || 0} Panels</span>
-                  <span>🧩 {story.riddles?.length || 0} Riddles</span>
+                  <span>Panels: {story.panels?.length || story.totalPanels || 0}</span>
+                  <span>Riddles: {story.riddles?.length || story.totalRiddles || 0}</span>
                 </div>
               </Card>
             ))}
-            {isGamemaster() && (
-              <div className="riddle-button-container">
-                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-                  + Riddle Options
-                </Button>
-              </div>
-            )}
           </>
         ) : (
-          <>
-            <div className="no-stories">
-              <p>No stories available at the moment.</p>
-              <Button onClick={loadStories}>Refresh</Button>
-            </div>
-            {isGamemaster() && (
-              <div className="riddle-button-container">
-                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-                  + Riddle Options
-                </Button>
-              </div>
-            )}
-          </>
+          <div className="no-stories">
+            <p>No stories available at the moment.</p>
+            <Button onClick={loadStories}>Refresh</Button>
+          </div>
         )}
       </div>
     </div>
