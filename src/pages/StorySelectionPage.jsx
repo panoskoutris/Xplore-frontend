@@ -17,10 +17,6 @@ const StorySelectionPage = () => {
   const { startStory } = useStory();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    loadStories();
-  }, []);
-
   const loadStories = async () => {
     try {
       const data = await execute(() => storyApi.getAllStories(user.id));
@@ -29,6 +25,11 @@ const StorySelectionPage = () => {
       console.error('Failed to load stories:', error);
     }
   };
+
+  useEffect(() => {
+    loadStories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSelectStory = (story) => {
     startStory(story);
