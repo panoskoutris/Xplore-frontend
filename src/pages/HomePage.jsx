@@ -7,7 +7,6 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import { Button, Card } from '../components';
-import RoleSelectionPage from './RoleSelectionPage';
 import './HomePage.css';
 
 const HomePage = () => {
@@ -15,7 +14,10 @@ const HomePage = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated && hasRole()) {
+    if (isAuthenticated && !hasRole()) {
+      // Redirect to role selection if no role selected
+      navigate('/role-selection');
+    } else if (isAuthenticated && hasRole()) {
       // Redirect to appropriate dashboard based on role
       if (user.role === 'gamemaster') {
         navigate('/gamemaster');
@@ -55,8 +57,7 @@ const HomePage = () => {
     );
   }
 
-  // If authenticated but no role, show role selection
-  return <RoleSelectionPage />;
+  return null;
 };
 
 export default HomePage;

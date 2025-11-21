@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import Button from './Button.jsx';
 import './Navbar.css';
@@ -15,11 +15,14 @@ import './Navbar.css';
 const Navbar = () => {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
+  const isRoleSelectionPage = location.pathname === '/role-selection';
 
   return (
     <nav className="navbar">
@@ -39,6 +42,11 @@ const Navbar = () => {
                   </span>
                 )}
               </span>
+              {!isRoleSelectionPage && (
+                <Button variant="secondary" size="small" onClick={() => navigate('/role-selection')}>
+                  Change Role
+                </Button>
+              )}
               <Button variant="ghost" size="small" onClick={handleLogout}>
                 Logout
               </Button>
