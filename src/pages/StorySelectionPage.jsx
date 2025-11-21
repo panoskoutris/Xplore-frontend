@@ -84,12 +84,28 @@ const StorySelectionPage = () => {
                 </div>
               </Card>
             ))}
+            {isGamemaster() && (
+              <div className="riddle-button-container">
+                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+                  + Riddle Options
+                </Button>
+              </div>
+            )}
           </>
         ) : (
+          <>
           <div className="no-stories">
             <p>No stories available at the moment.</p>
             <Button onClick={loadStories}>Refresh</Button>
           </div>
+          {isGamemaster() && (
+              <div className="riddle-button-container">
+                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+                  + Riddle Options
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
