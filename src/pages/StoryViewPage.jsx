@@ -58,7 +58,7 @@ const StoryViewPage = () => {
       <div className="story-view-error">
         <h2>Error Loading Story</h2>
         <p>{error}</p>
-        <Button onClick={() => navigate('/solver')}>Back to Stories</Button>
+        <Button onClick={() => navigate('/stories')}>Back to Stories</Button>
       </div>
     );
   }
@@ -67,7 +67,7 @@ const StoryViewPage = () => {
     return (
       <div className="story-view-error">
         <h2>Story Not Found</h2>
-        <Button onClick={() => navigate('/solver')}>Back to Stories</Button>
+        <Button onClick={() => navigate('/stories')}>Back to Stories</Button>
       </div>
     );
   }
@@ -78,9 +78,9 @@ const StoryViewPage = () => {
         <Button
           variant="ghost"
           size="small"
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/stories')}
         >
-          ← Back
+          ← Back to Stories
         </Button>
       </div>
 
