@@ -3,7 +3,7 @@
  * Provides story state and progress tracking
  */
 
-import React, { createContext, useState, useContext, useEffect } from 'prop-types';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 import { saveCurrentStory, getCurrentStory, saveCurrentPanel, getCurrentPanel } from '../utils/storage';
 
 // Create context

@@ -37,11 +37,19 @@ export const getStoryById = async (accountId, storyId) => {
 export const chooseStory = async (accountId, storyId) => {
   return getStoryById(accountId, storyId);
 };
+/**
+ * Alias for getStoryById (some components expect this)
+ */
+export const getStory = async (accountId, storyId) => {
+  return getStoryById(accountId, storyId);
+};
+
 
 const storyApi = {
   getAllStories,
   getStoryById,
-  chooseStory
+  chooseStory,
+  getStory
 };
 
 export default storyApi;

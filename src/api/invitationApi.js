@@ -6,6 +6,17 @@
 import apiClient, { handleApiResponse } from './client.js';
 
 /**
+ * Get all invitations for solver
+ * @param {number} accountId - Account ID (solver)
+ * @returns {Promise} - API response with invitations array
+ */
+export const getInvitations = async (accountId) => {
+  return handleApiResponse(
+    apiClient.get(`/account/${accountId}/invitation`)
+  );
+};
+
+/**
  * Create/send invitation
  * @param {number} accountId - Account ID (gamemaster)
  * @param {Object} invitationData - Invitation data
@@ -54,6 +65,7 @@ export const rejectInvitation = async (accountId, invitationId) => {
 };
 
 const invitationApi = {
+  getInvitations,
   createInvitation,
   respondToInvitation,
   acceptInvitation,
