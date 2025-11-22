@@ -13,7 +13,7 @@ import './StoryPanelPage.css';
 const StoryPanelPage = () => {
   const { storyId } = useParams();
   const { user } = useAuth();
-  const { currentPanel, goToPanel, incrementAttempts } = useStory();
+  const { currentStory, currentPanel, goToPanel, incrementAttempts } = useStory();
   const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
 
@@ -67,8 +67,11 @@ const StoryPanelPage = () => {
         setCurrentPanelIndex(nextIndex);
         goToPanel(panels[nextIndex]);
       } else {
+        // This is the last panel - navigate to completion page
         showSuccess('Story completed!');
-        navigate('/solver');
+        navigate('/story-completion', {
+          state: { storyName: currentStory?.name || 'the story' }
+        });
       }
     } catch (error) {
       showError('Incorrect answer. Try again!');
@@ -160,13 +163,23 @@ const StoryPanelPage = () => {
             >
               ← Previous
             </Button>
-            <Button
-              variant="primary"
-              onClick={handleNextPanel}
-              disabled={currentPanelIndex === panels.length - 1}
-            >
-              Next →
-            </Button>
+            {currentPanelIndex === panels.length - 1 ? (
+              <Button
+                variant="primary"
+                onClick={() => navigate('/story-completion', {
+                  state: { storyName: currentStory?.name || 'the story' }
+                })}
+              >
+                🎉 Complete Story
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={handleNextPanel}
+              >
+                Next →
+              </Button>
+            )}
           </div>
         </Card>
       )}

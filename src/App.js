@@ -15,7 +15,8 @@ import {
   StorySelectionPage,
   StoryViewPage,
   GamemasterDashboard,    
-  SolverDashboard
+  SolverDashboard,
+  StoryCompletionPage
 } from './pages/index.js';
 import StoryPanelPage from './pages/StoryPanelPage.jsx';
 import AnswerRiddlePage from './pages/AnswerRiddlePage.jsx';
@@ -44,6 +45,7 @@ function App() {
                 <Route path="/story/:storyId" element={<StoryViewPage />} />
                 <Route path="/story/:storyId/panel" element={<StoryPanelPage />} />
                 <Route path="/riddle/:riddleId/answer" element={<AnswerRiddlePage />} />
+                <Route path="/story-completion" element={<StoryCompletionPage />} />
 
                 {/* Gamemaster Routes */}
                 <Route path="/gamemaster" element={<GamemasterDashboard />} />
