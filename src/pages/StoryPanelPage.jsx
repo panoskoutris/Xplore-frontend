@@ -22,6 +22,7 @@ const StoryPanelPage = () => {
   const [answer, setAnswer] = useState('');
   const [showHintModal, setShowHintModal] = useState(false);
   const [currentHint, setCurrentHint] = useState(null);
+  const [storyTitle, setStoryTitle] = useState('');
 
   const { loading, execute } = useApi();
 
@@ -36,6 +37,8 @@ const StoryPanelPage = () => {
       setPanels(data || []);
       if (data && data.length > 0) {
         goToPanel(data[0]);
+        // Get story title from first panel or currentStory
+        setStoryTitle(data[0]?.story_title || currentStory?.title || currentStory?.name || 'the story');
       }
     } catch (error) {
       console.error('Failed to load panels:', error);
@@ -70,7 +73,7 @@ const StoryPanelPage = () => {
         // This is the last panel - navigate to completion page
         showSuccess('Story completed!');
         navigate('/story-completion', {
-          state: { storyName: currentStory?.name || 'the story' }
+          state: { storyName: storyTitle || currentStory?.title || currentStory?.name || 'the story' }
         });
       }
     } catch (error) {
@@ -167,7 +170,7 @@ const StoryPanelPage = () => {
               <Button
                 variant="primary"
                 onClick={() => navigate('/story-completion', {
-                  state: { storyName: currentStory?.name || 'the story' }
+                  state: { storyName: storyTitle || currentStory?.title || currentStory?.name || 'the story' }
                 })}
               >
                 🎉 Complete Story
