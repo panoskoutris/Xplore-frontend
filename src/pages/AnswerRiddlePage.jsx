@@ -20,10 +20,7 @@ const AnswerRiddlePage = () => {
   const { user } = useAuth();
   const { showError } = useNotification();
 
-  console.log('AnswerRiddlePage rendering');
-  console.log('riddleId:', riddleId);
-  console.log('location.state:', location.state);
-  console.log('user:', user);
+
 
   const [riddle, setRiddle] = useState(location.state?.riddle || null);
   const [storyId] = useState(location.state?.storyId);
@@ -35,6 +32,7 @@ const AnswerRiddlePage = () => {
   const [error, setError] = useState(null);
   const [attempts, setAttempts] = useState(0);
   const [maxAttempts] = useState(3);
+  const [isExhausted, setIsExhausted] = useState(false);
 
   const [showHint, setShowHint] = useState(false);
   const [showCorrect, setShowCorrect] = useState(false);
@@ -77,8 +75,10 @@ const AnswerRiddlePage = () => {
       if (response.isCorrect || answer.trim().toLowerCase() === riddle.correctAnswer?.toLowerCase()) {
         setShowCorrect(true);
       } else {
-        setAttempts(attempts + 1);
-        if (attempts + 1 >= maxAttempts) {
+        const newAttempts = attempts + 1;
+        setAttempts(newAttempts);
+        if (newAttempts >= maxAttempts) {
+          setIsExhausted(true);
           showError('Maximum attempts reached. Try again later.');
         }
         setShowIncorrect(true);
@@ -86,8 +86,10 @@ const AnswerRiddlePage = () => {
       }
     } catch (err) {
       // If the API throws an error, it might mean incorrect answer
-      setAttempts(attempts + 1);
-      if (attempts + 1 >= maxAttempts) {
+      const newAttempts = attempts + 1;
+      setAttempts(newAttempts);
+      if (newAttempts >= maxAttempts) {
+        setIsExhausted(true);
         showError('Maximum attempts reached.');
       }
       setShowIncorrect(true);
@@ -111,6 +113,25 @@ const AnswerRiddlePage = () => {
 
   const handleRetry = () => {
     setShowIncorrect(false);
+  };
+
+  const handleGoBack = () => {
+    setShowIncorrect(false);
+    
+    // Check if we've exhausted all attempts
+    const exhaustedAttempts = isExhausted || attempts >= maxAttempts;
+    
+    // Navigate back to the story panel page
+    if (returnPath) {
+      navigate(returnPath, { 
+        state: { 
+          currentPanelIndex,
+          failedRiddleId: exhaustedAttempts ? String(riddleId) : null
+        }
+      });
+    } else {
+      navigate(-1);
+    }
   };
 
   if (loading) {
@@ -230,9 +251,9 @@ const AnswerRiddlePage = () => {
       </div>
 
       {/* Modals */}
-      {showHint && riddle.hint && (
+      {showHint && riddle.hints && riddle.hints.length > 0 && (
         <HintModal
-          hint={riddle.hint}
+          hint={riddle.hints[Math.min(attempts, riddle.hints.length - 1)]}
           onClose={() => setShowHint(false)}
         />
       )}
@@ -247,7 +268,8 @@ const AnswerRiddlePage = () => {
       {showIncorrect && (
         <IncorrectAnswerModal
           onRetry={handleRetry}
-          attemptsRemaining={maxAttempts - attempts - 1}
+          onGoBack={handleGoBack}
+          attemptsRemaining={maxAttempts - attempts}
         />
       )}
     </div>

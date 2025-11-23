@@ -26,6 +26,15 @@ const StoryPanelPage = () => {
   const [showHintModal, setShowHintModal] = useState(false);
   const [currentHint, setCurrentHint] = useState(null);
   const [expandedRiddleId, setExpandedRiddleId] = useState(null);
+  const [failedRiddles, setFailedRiddles] = useState(new Set()); // Track failed riddles
+
+  // Load failed riddles from localStorage on component mount
+  // Clear on fresh load - users get a fresh start each time they visit the story
+  useEffect(() => {
+    // Clear failed riddles when story page first loads
+    localStorage.removeItem(`failedRiddles_${storyId}`);
+    setFailedRiddles(new Set());
+  }, [storyId]);
 
   const { loading, execute } = useApi();
 
@@ -47,7 +56,17 @@ const StoryPanelPage = () => {
       // Clear the state so it doesn't interfere with future navigation
       navigate(location.pathname, { replace: true, state: {} });
     }
-  }, [location.state, location.pathname, panels, goToPanel, navigate]);
+    
+    // Mark riddle as failed if user gave up after exhausting attempts (this can happen multiple times)
+    if (location.state?.failedRiddleId) {
+      setFailedRiddles(prev => {
+        const updated = new Set([...prev, location.state.failedRiddleId]);
+        // Persist to localStorage
+        localStorage.setItem(`failedRiddles_${storyId}`, JSON.stringify([...updated]));
+        return updated;
+      });
+    }
+  }, [location.state, location.pathname, panels, goToPanel, navigate, storyId]);
 
   const loadPanels = async () => {
     try {
@@ -164,8 +183,8 @@ const StoryPanelPage = () => {
             <div className="riddles-section">
               <h3 className="riddles-title">🧩 Riddles for this Panel</h3>
               <div className="riddles-list">
-                {panelRiddles.map((riddle) => (
-                  <div key={riddle.id} className="riddle-card">
+                {panelRiddles.map((riddle, index) => (
+                  <div key={`${riddle.id}-${index}`} className="riddle-card">
                     <div 
                       className="riddle-header"
                       onClick={() => setExpandedRiddleId(
@@ -211,10 +230,12 @@ const StoryPanelPage = () => {
                                 }
                               });
                             }}
+                            disabled={failedRiddles.has(String(riddle.id))}
+                            title={failedRiddles.has(String(riddle.id)) ? 'You have exhausted all attempts for this riddle' : ''}
                             fullWidth
                             className="answer-riddle-btn"
                           >
-                            🎯 Go to Answer Page
+                            {failedRiddles.has(String(riddle.id)) ? '❌ No More Attempts' : '🎯 Go to Answer Page'}
                           </Button>
                         </div>
                       </div>
