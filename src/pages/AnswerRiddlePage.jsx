@@ -26,6 +26,7 @@ const AnswerRiddlePage = () => {
   const [storyId] = useState(location.state?.storyId);
   const [currentPanelIndex] = useState(location.state?.currentPanelIndex || 0);
   const [returnPath] = useState(location.state?.returnPath);
+  const [solvedRiddles] = useState(location.state?.solvedRiddles || []);
   const [loading, setLoading] = useState(!location.state?.riddle);
   const [submitting, setSubmitting] = useState(false);
   const [answer, setAnswer] = useState('');
@@ -104,7 +105,10 @@ const AnswerRiddlePage = () => {
     // Navigate back to the story panel page
     if (returnPath) {
       navigate(returnPath, { 
-        state: { currentPanelIndex } 
+        state: { 
+          currentPanelIndex,
+          solvedRiddleId: String(riddleId)
+        }
       });
     } else {
       navigate(-1);

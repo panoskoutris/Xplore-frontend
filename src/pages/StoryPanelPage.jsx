@@ -27,6 +27,7 @@ const StoryPanelPage = () => {
   const [currentHint, setCurrentHint] = useState(null);
   const [expandedRiddleId, setExpandedRiddleId] = useState(null);
   const [failedRiddles, setFailedRiddles] = useState(new Set()); // Track failed riddles
+  const [solvedRiddles, setSolvedRiddles] = useState(new Set()); // Track solved riddles
 
   // Load failed riddles from localStorage on component mount
   // Clear on fresh load - users get a fresh start each time they visit the story
@@ -34,6 +35,10 @@ const StoryPanelPage = () => {
     // Clear failed riddles when story page first loads
     localStorage.removeItem(`failedRiddles_${storyId}`);
     setFailedRiddles(new Set());
+    
+    // Clear solved riddles when story page first loads - fresh start on each visit
+    localStorage.removeItem(`solvedRiddles_${storyId}`);
+    setSolvedRiddles(new Set());
   }, [storyId]);
 
   const { loading, execute } = useApi();
@@ -53,8 +58,6 @@ const StoryPanelPage = () => {
         goToPanel(panels[index]);
       }
       hasRestoredState.current = true;
-      // Clear the state so it doesn't interfere with future navigation
-      navigate(location.pathname, { replace: true, state: {} });
     }
     
     // Mark riddle as failed if user gave up after exhausting attempts (this can happen multiple times)
@@ -66,7 +69,19 @@ const StoryPanelPage = () => {
         return updated;
       });
     }
-  }, [location.state, location.pathname, panels, goToPanel, navigate, storyId]);
+    
+    // Mark riddle as solved if user answered correctly
+    if (location.state?.solvedRiddleId) {
+      setSolvedRiddles(prev => {
+        const updated = new Set([...prev, location.state.solvedRiddleId]);
+        // Persist to localStorage
+        localStorage.setItem(`solvedRiddles_${storyId}`, JSON.stringify([...updated]));
+        return updated;
+      });
+      // Clear the state so it doesn't keep re-running
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state?.failedRiddleId, location.state?.solvedRiddleId, location.pathname, panels, goToPanel, navigate, storyId]);
 
   const loadPanels = async () => {
     try {
@@ -91,16 +106,15 @@ const StoryPanelPage = () => {
 
   // Randomly assign riddles to panels
   const getPanelRiddles = (panelIndex) => {
-    if (!riddles.length) return [];
+    if (!riddles.length || !panels.length) return [];
     
-    // Use panel index as seed for consistent random assignment
-    const panelRiddles = riddles.filter((_, idx) => {
-      return (idx + panelIndex) % panels.length === panelIndex % riddles.length;
-    });
+    // Distribute riddles evenly across panels - each riddle appears in only one panel
+    const riddlesPerPanel = Math.ceil(riddles.length / panels.length);
+    const startIdx = panelIndex * riddlesPerPanel;
+    const endIdx = Math.min(startIdx + riddlesPerPanel, riddles.length);
     
-    // Return 0-2 riddles per panel randomly
-    const count = (panelIndex % 3); // 0, 1, or 2 riddles
-    return panelRiddles.slice(0, count);
+    const result = riddles.slice(startIdx, endIdx);
+    return result;
   };
 
   const handleSubmitAnswer = async (riddleId, riddleAnswer) => {
@@ -221,21 +235,37 @@ const StoryPanelPage = () => {
                             variant="primary" 
                             onClick={(e) => {
                               e.stopPropagation();
+                              // Check if riddle is already solved
+                              if (solvedRiddles.has(String(riddle.id))) {
+                                showError('You already solved this riddle! Keep doing amazing! 🎉');
+                                return;
+                              }
                               navigate(`/riddle/${riddle.id}/answer`, { 
                                 state: { 
                                   riddle: riddle, 
                                   storyId: storyId,
                                   currentPanelIndex: currentPanelIndex,
-                                  returnPath: `/story/${storyId}/panel`
+                                  returnPath: `/story/${storyId}/panel`,
+                                  solvedRiddles: Array.from(solvedRiddles)
                                 }
                               });
                             }}
-                            disabled={failedRiddles.has(String(riddle.id))}
-                            title={failedRiddles.has(String(riddle.id)) ? 'You have exhausted all attempts for this riddle' : ''}
+                            disabled={failedRiddles.has(String(riddle.id)) || solvedRiddles.has(String(riddle.id))}
+                            title={
+                              failedRiddles.has(String(riddle.id)) 
+                                ? 'You have exhausted all attempts for this riddle'
+                                : solvedRiddles.has(String(riddle.id))
+                                ? 'You have already solved this riddle'
+                                : ''
+                            }
                             fullWidth
                             className="answer-riddle-btn"
                           >
-                            {failedRiddles.has(String(riddle.id)) ? '❌ No More Attempts' : '🎯 Go to Answer Page'}
+                            {failedRiddles.has(String(riddle.id)) 
+                              ? '❌ No More Attempts' 
+                              : solvedRiddles.has(String(riddle.id))
+                              ? '✅ Already Solved'
+                              : '🎯 Go to Answer Page'}
                           </Button>
                         </div>
                       </div>
