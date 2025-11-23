@@ -85,51 +85,114 @@ const GamemasterDashboard = () => {
   return (
     <div className="gamemaster-dashboard">
       <div className="dashboard-header">
-        <h1>Game Master Dashboard</h1>
-        <div className="dashboard-actions">
-          <Button variant="primary" onClick={() => navigate('/stories')}>
-            Choose Story
-          </Button>
-          <Button variant="secondary" onClick={() => setShowInviteModal(true)}>
-            📨 Send Invitation
-          </Button>
-        </div>
+        <h1>Welcome, {user?.name || 'Game Master'}! 🎮</h1>
+        <p>Create engaging stories and manage your learning adventures</p>
       </div>
 
       <div className="dashboard-content">
-        <section className="dashboard-section">
-          <h2>Your Stories</h2>
-          <div className="cards-grid">
-            {stories.length > 0 ? (
-              stories.map((story) => (
-                <Card key={story.id} title={story.title} hoverable>
-                  <p>{story.description}</p>
-                  <div className="story-stats">
-                    <span>📖 {story.panels?.length || 0} Panels</span>
-                    <span>🧩 {story.riddles?.length || 0} Riddles</span>
-                  </div>
-                </Card>
-              ))
-            ) : (
-              <p>No stories yet</p>
-            )}
+        {/* Top Row: Quick Actions */}
+        <div className="dashboard-row">
+          {/* Choose Story Section */}
+          <section className="dashboard-section create-story-section">
+            <div className="section-header">
+              <div className="section-icon">📚</div>
+              <div className="section-info">
+                <h2>Choose a Story</h2>
+                <p>Select or create an interactive story adventure</p>
+              </div>
+            </div>
+            <Card className="section-card">
+              <div className="section-content">
+                <p>Start your gamemaster journey by choosing a story template or creating your own. Design engaging narratives with riddles and challenges for your solvers.</p>
+                <Button variant="primary" size="large" onClick={() => navigate('/stories')}>
+                  Browse Stories →
+                </Button>
+              </div>
+            </Card>
+          </section>
+
+          {/* Invite Solver Section */}
+          <section className="dashboard-section invite-section">
+            <div className="section-header">
+              <div className="section-icon">📨</div>
+              <div className="section-info">
+                <h2>Invite Solvers</h2>
+                <p>Share your stories with students and learners</p>
+              </div>
+            </div>
+            <Card className="section-card">
+              <div className="section-content">
+                <p>Send invitations to solvers so they can participate in your custom stories. Track their progress and help them learn through interactive challenges.</p>
+                <Button variant="secondary" size="large" onClick={() => setShowInviteModal(true)}>
+                  Send Invitation →
+                </Button>
+              </div>
+            </Card>
+          </section>
+        </div>
+
+        {/* Middle Row: Your Stories */}
+        <section className="dashboard-section stories-overview-section">
+          <div className="section-header">
+            <div className="section-icon">📖</div>
+            <div className="section-info">
+              <h2>Your Stories</h2>
+              <p>Manage and track your created stories</p>
+            </div>
           </div>
+          <Card className="section-card">
+            <div className="cards-grid stories-grid">
+              {stories.length > 0 ? (
+                stories.map((story, index) => {
+                  const emojis = ['🎭', '🏰', '🔮', '📖', '🌟', '🎨', '🎪', '🎯', '🎲', '🎬', '🎤', '🎧', '🎸', '🎺', '🎻'];
+                  const emoji = emojis[index % emojis.length];
+                  return (
+                    <Card key={story.id} hoverable>
+                      <div className="story-card-content">
+                        <span className="story-emoji">{emoji}</span>
+                        <h3>{story.title}</h3>
+                      </div>
+                    </Card>
+                  );
+                })
+              ) : (
+                <div className="empty-state">
+                  <span className="empty-icon">📚</span>
+                  <p>No stories yet. Choose a story to get started!</p>
+                </div>
+              )}
+            </div>
+          </Card>
         </section>
 
-        <section className="dashboard-section">
-          <h2>Your Custom Riddles</h2>
-          <div className="cards-grid">
-            {riddles.length > 0 ? (
-              riddles.map((riddle, index) => (
-                <Card key={index} title={`Riddle ${index + 1}`} hoverable>
-                  <p>{riddle.riddle_content}</p>
-                  <span className="riddle-type">{riddle.riddle_type}</span>
-                </Card>
-              ))
-            ) : (
-              <p>No custom riddles yet</p>
-            )}
+        {/* Bottom Row: Custom Riddles */}
+        <section className="dashboard-section riddles-section">
+          <div className="section-header">
+            <div className="section-icon">🧩</div>
+            <div className="section-info">
+              <h2>Your Custom Riddles</h2>
+              <p>Create and manage your personalized riddles</p>
+            </div>
           </div>
+          <Card className="section-card">
+            <div className="cards-grid riddles-grid">
+              {riddles.length > 0 ? (
+                riddles.map((riddle, index) => (
+                  <Card key={index} hoverable>
+                    <div className="riddle-card-content">
+                      <h3>Riddle {index + 1}</h3>
+                      <span className="riddle-type">{riddle.riddle_type}</span>
+                    </div>
+                  </Card>
+                ))
+              ) : (
+                <div className="empty-state">
+                  <span className="empty-icon">🧩</span>
+                  <p>No custom riddles yet. Create your first riddle!</p>
+                </div>
+              )}
+            </div>
+          </Card>
         </section>
       </div>
 
