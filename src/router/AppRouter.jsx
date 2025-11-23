@@ -12,8 +12,10 @@ import {
   LoginPage,
   StorySelectionPage,
   StoryViewPage,
+  StoryPanelPage,
   GamemasterDashboard,
-  SolverDashboard
+  SolverDashboard,
+  AnswerRiddlePage
 } from '../pages';
 
 /**
@@ -22,15 +24,19 @@ import {
 const ProtectedRoute = ({ children, requireRole = null }) => {
   const { isAuthenticated, user, isLoading } = useAuth();
 
+  console.log('ProtectedRoute check:', { isAuthenticated, user, isLoading, requireRole });
+
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
   if (!isAuthenticated) {
+    console.log('Not authenticated, redirecting to login');
     return <Navigate to="/login" replace />;
   }
 
   if (requireRole && user?.role !== requireRole) {
+    console.log('Role mismatch, redirecting to home');
     return <Navigate to="/" replace />;
   }
 
@@ -51,6 +57,14 @@ const AppRouter = () => {
 
         {/* Protected Routes - All Users */}
         <Route
+          path="/riddle/:riddleId"
+          element={
+            <ProtectedRoute>
+              <AnswerRiddlePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/story-selection"
           element={
             <ProtectedRoute>
@@ -63,6 +77,14 @@ const AppRouter = () => {
           element={
             <ProtectedRoute>
               <StoryViewPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/story/:storyId/panel"
+          element={
+            <ProtectedRoute>
+              <StoryPanelPage />
             </ProtectedRoute>
           }
         />

@@ -3,10 +3,10 @@
  * View story panels and solve riddles
  */
 
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useRef } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, useApi, useStory, useNotification } from '../hooks';
-import { panelApi, answerApi, hintApi } from '../api';
+import { panelApi, answerApi, hintApi, riddleApi } from '../api';
 import { Button, Card, Input, Modal, Loader } from '../components';
 import './StoryPanelPage.css';
 
@@ -16,19 +16,38 @@ const StoryPanelPage = () => {
   const { currentPanel, goToPanel, incrementAttempts } = useStory();
   const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
+  const location = useLocation();
+  const hasRestoredState = useRef(false);
 
   const [panels, setPanels] = useState([]);
+  const [riddles, setRiddles] = useState([]);
   const [currentPanelIndex, setCurrentPanelIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [showHintModal, setShowHintModal] = useState(false);
   const [currentHint, setCurrentHint] = useState(null);
+  const [expandedRiddleId, setExpandedRiddleId] = useState(null);
 
   const { loading, execute } = useApi();
 
   useEffect(() => {
     loadPanels();
+    loadRiddles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId]);
+
+  // Restore panel index from location state if returning from answer page (only once)
+  useEffect(() => {
+    if (!hasRestoredState.current && location.state?.currentPanelIndex !== undefined && panels.length > 0) {
+      const index = location.state.currentPanelIndex;
+      setCurrentPanelIndex(index);
+      if (panels[index]) {
+        goToPanel(panels[index]);
+      }
+      hasRestoredState.current = true;
+      // Clear the state so it doesn't interfere with future navigation
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, panels, goToPanel, navigate]);
 
   const loadPanels = async () => {
     try {
@@ -42,14 +61,36 @@ const StoryPanelPage = () => {
     }
   };
 
-  const handleSubmitAnswer = async () => {
+  const loadRiddles = async () => {
+    try {
+      const data = await execute(() => riddleApi.getStoryRiddles(user.id, storyId));
+      setRiddles(data || []);
+    } catch (error) {
+      console.error('Failed to load riddles:', error);
+    }
+  };
+
+  // Randomly assign riddles to panels
+  const getPanelRiddles = (panelIndex) => {
+    if (!riddles.length) return [];
+    
+    // Use panel index as seed for consistent random assignment
+    const panelRiddles = riddles.filter((_, idx) => {
+      return (idx + panelIndex) % panels.length === panelIndex % riddles.length;
+    });
+    
+    // Return 0-2 riddles per panel randomly
+    const count = (panelIndex % 3); // 0, 1, or 2 riddles
+    return panelRiddles.slice(0, count);
+  };
+
+  const handleSubmitAnswer = async (riddleId, riddleAnswer) => {
     if (!answer.trim()) {
       showError('Please enter an answer');
       return;
     }
 
     try {
-      const riddleId = currentPanel?.riddle_id || 1;
       await execute(() =>
         answerApi.submitAnswer(user.id, storyId, riddleId, {
           answerText: answer,
@@ -57,28 +98,18 @@ const StoryPanelPage = () => {
         })
       );
 
-      showSuccess('Correct! Moving to next panel...');
+      showSuccess('Correct answer!');
       incrementAttempts();
       setAnswer('');
-
-      // Move to next panel
-      if (currentPanelIndex < panels.length - 1) {
-        const nextIndex = currentPanelIndex + 1;
-        setCurrentPanelIndex(nextIndex);
-        goToPanel(panels[nextIndex]);
-      } else {
-        showSuccess('Story completed!');
-        navigate('/solver');
-      }
+      setExpandedRiddleId(null);
     } catch (error) {
       showError('Incorrect answer. Try again!');
       incrementAttempts();
     }
   };
 
-  const handleRequestHint = async () => {
+  const handleRequestHint = async (riddleId) => {
     try {
-      const riddleId = currentPanel?.riddle_id || 1;
       const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
       setCurrentHint(data);
       setShowHintModal(true);
@@ -108,6 +139,7 @@ const StoryPanelPage = () => {
   }
 
   const panel = panels[currentPanelIndex];
+  const panelRiddles = getPanelRiddles(currentPanelIndex);
 
   return (
     <div className="story-panel-page">
@@ -127,28 +159,75 @@ const StoryPanelPage = () => {
             <p>{panel.content}</p>
           </div>
 
-          {panel.hasRiddle && (
-            <div className="riddle-section">
-              <h3>🧩 Riddle</h3>
-              <p className="riddle-text">{panel.riddleContent || 'Solve this riddle to continue...'}</p>
+          {/* Riddles Section */}
+          {panelRiddles.length > 0 && (
+            <div className="riddles-section">
+              <h3 className="riddles-title">🧩 Riddles for this Panel</h3>
+              <div className="riddles-list">
+                {panelRiddles.map((riddle) => (
+                  <div key={riddle.id} className="riddle-card">
+                    <div 
+                      className="riddle-header"
+                      onClick={() => setExpandedRiddleId(
+                        expandedRiddleId === riddle.id ? null : riddle.id
+                      )}
+                    >
+                      <div className="riddle-preview">
+                        <span className="riddle-icon">🎯</span>
+                        <span className="riddle-type">{riddle.riddle_type}</span>
+                        <p className="riddle-snippet">
+                          {riddle.riddle_content?.substring(0, 50)}
+                          {riddle.riddle_content?.length > 50 ? '...' : ''}
+                        </p>
+                      </div>
+                      <span className="expand-icon">
+                        {expandedRiddleId === riddle.id ? '▼' : '▶'}
+                      </span>
+                    </div>
 
-              <div className="answer-section">
-                <Input
-                  label="Your Answer"
-                  name="answer"
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Enter your answer..."
-                />
-                <div className="answer-actions">
-                  <Button variant="primary" onClick={handleSubmitAnswer}>
-                    Submit Answer
-                  </Button>
-                  <Button variant="secondary" onClick={handleRequestHint}>
-                    💡 Get Hint
-                  </Button>
-                </div>
+                    {expandedRiddleId === riddle.id && (
+                      <div className="riddle-expanded">
+                        <div className="riddle-full-content">
+                          <p>{riddle.riddle_content}</p>
+                        </div>
+                        
+                        {riddle.image_url && (
+                          <div className="riddle-image">
+                            <img src={riddle.image_url} alt="Riddle" />
+                          </div>
+                        )}
+
+                        <div className="riddle-answer-section">
+                          <Button 
+                            variant="primary" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/riddle/${riddle.id}/answer`, { 
+                                state: { 
+                                  riddle: riddle, 
+                                  storyId: storyId,
+                                  currentPanelIndex: currentPanelIndex,
+                                  returnPath: `/story/${storyId}/panel`
+                                }
+                              });
+                            }}
+                            fullWidth
+                            className="answer-riddle-btn"
+                          >
+                            🎯 Go to Answer Page
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
+            </div>
+          )}
+
+          {panelRiddles.length === 0 && (
+            <div className="no-riddles">
+              <p>📖 No riddles for this panel. Continue reading!</p>
             </div>
           )}
 

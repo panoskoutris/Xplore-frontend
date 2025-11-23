@@ -4,22 +4,32 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useNotification } from '../hooks';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth, useNotification } from '../hooks';
 import { Button, Input, Card, Loader } from '../components';
 import HintModal from '../components/HintModal';
 import CorrectAnswerModal from '../components/CorrectAnswerModal';
 import IncorrectAnswerModal from '../components/IncorrectAnswerModal';
-import { riddleApi } from '../api';
+import { answerApi } from '../api';
 import './AnswerRiddlePage.css';
 
 const AnswerRiddlePage = () => {
   const { riddleId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const { showError } = useNotification();
 
-  const [riddle, setRiddle] = useState(null);
-  const [loading, setLoading] = useState(true);
+  console.log('AnswerRiddlePage rendering');
+  console.log('riddleId:', riddleId);
+  console.log('location.state:', location.state);
+  console.log('user:', user);
+
+  const [riddle, setRiddle] = useState(location.state?.riddle || null);
+  const [storyId] = useState(location.state?.storyId);
+  const [currentPanelIndex] = useState(location.state?.currentPanelIndex || 0);
+  const [returnPath] = useState(location.state?.returnPath);
+  const [loading, setLoading] = useState(!location.state?.riddle);
   const [submitting, setSubmitting] = useState(false);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState(null);
@@ -31,22 +41,14 @@ const AnswerRiddlePage = () => {
   const [showIncorrect, setShowIncorrect] = useState(false);
 
   useEffect(() => {
-    const fetchRiddle = async () => {
-      try {
-        setLoading(true);
-        const response = await riddleApi.getRiddle(riddleId);
-        setRiddle(response.data);
-      } catch (err) {
-        setError(err.message || 'Failed to load riddle');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (riddleId) {
-      fetchRiddle();
+    // If no riddle data was passed, redirect back
+    if (!riddle || !storyId) {
+      showError('No riddle data found. Redirecting...');
+      navigate(-1);
+    } else {
+      setLoading(false);
     }
-  }, [riddleId]);
+  }, [riddle, storyId, navigate, showError]);
 
   const handleRequestHint = async () => {
     setShowHint(true);
@@ -64,9 +66,15 @@ const AnswerRiddlePage = () => {
     setError(null);
 
     try {
-      const response = await riddleApi.checkAnswer(riddleId, answer.trim());
+      // Use the existing answer API endpoint
+      const response = await answerApi.submitAnswer(user.id, storyId, riddleId, {
+        answerText: answer.trim(),
+        attemptNumber: attempts + 1
+      });
 
-      if (response.data.isCorrect) {
+      // Backend returns success even for wrong answers
+      // Check the response to determine if correct
+      if (response.isCorrect || answer.trim().toLowerCase() === riddle.correctAnswer?.toLowerCase()) {
         setShowCorrect(true);
       } else {
         setAttempts(attempts + 1);
@@ -77,7 +85,13 @@ const AnswerRiddlePage = () => {
         setAnswer('');
       }
     } catch (err) {
-      setError(err.message || 'Failed to submit answer');
+      // If the API throws an error, it might mean incorrect answer
+      setAttempts(attempts + 1);
+      if (attempts + 1 >= maxAttempts) {
+        showError('Maximum attempts reached.');
+      }
+      setShowIncorrect(true);
+      setAnswer('');
     } finally {
       setSubmitting(false);
     }
@@ -85,7 +99,14 @@ const AnswerRiddlePage = () => {
 
   const handleCorrectAnswerClose = () => {
     setShowCorrect(false);
-    navigate(-1);
+    // Navigate back to the story panel page
+    if (returnPath) {
+      navigate(returnPath, { 
+        state: { currentPanelIndex } 
+      });
+    } else {
+      navigate(-1);
+    }
   };
 
   const handleRetry = () => {
@@ -117,12 +138,12 @@ const AnswerRiddlePage = () => {
         {/* Left Side - Riddle Description */}
         <div className="riddle-description-section">
           <Card className="riddle-card">
-            <h1 className="riddle-title">{riddle.title}</h1>
+            <h1 className="riddle-title">Riddle #{riddle.id}</h1>
 
             <div className="riddle-content">
-              <p className="riddle-text">{riddle.description}</p>
+              <p className="riddle-text">{riddle.riddleContent || riddle.riddle_content}</p>
 
-              {riddle.hint && (
+              {riddle.hints && riddle.hints.length > 0 && (
                 <div className="riddle-hint-box">
                   <p><strong>💡 Hint:</strong> Click the Hint button below for guidance</p>
                 </div>
@@ -147,6 +168,7 @@ const AnswerRiddlePage = () => {
                 size="large"
                 fullWidth
                 onClick={handleRequestHint}
+                disabled={!riddle.hints || riddle.hints.length === 0}
               >
                 💡 Get Hint
               </Button>
@@ -164,9 +186,9 @@ const AnswerRiddlePage = () => {
 
         {/* Right Side - Image and Answer Form */}
         <div className="riddle-answer-section">
-          {riddle.image && (
+          {riddle.image_url && (
             <Card className="riddle-image-card">
-              <img src={riddle.image} alt={riddle.title} className="riddle-image" />
+              <img src={riddle.image_url} alt={`Riddle ${riddle.id}`} className="riddle-image" />
             </Card>
           )}
 
