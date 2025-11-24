@@ -46,7 +46,11 @@ const StorySelectionPage = () => {
   const handleSelectStory = (story) => {
     console.log('Selected story:', story);
     startStory(story);
-    navigate(`/story/${story.id}`);
+    if (isGamemaster()) {
+      navigate('/gamemaster/riddles', { state: { storyId: story.id } });
+    } else {
+      navigate(`/story/${story.id}`);
+    }
   };
 
   if (loading) {
@@ -84,13 +88,7 @@ const StorySelectionPage = () => {
                 </div>
               </Card>
             ))}
-            {isGamemaster() && (
-              <div className="riddle-button-container">
-                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-                  + Riddle Options
-                </Button>
-              </div>
-            )}
+            {/* Gamemaster-specific riddle options button removed per new flow */}
           </>
         ) : (
           <>
@@ -98,13 +96,6 @@ const StorySelectionPage = () => {
             <p>No stories available at the moment.</p>
             <Button onClick={loadStories}>Refresh</Button>
           </div>
-          {isGamemaster() && (
-              <div className="riddle-button-container">
-                <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-                  + Riddle Options
-                </Button>
-              </div>
-            )}
           </>
         )}
       </div>

@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useNotification } from '../hooks';
 import { Button, Input, Card } from '../components';
 import { riddleApi } from '../api';
@@ -12,6 +12,8 @@ import './CreateRiddlesPage.css';
 
 const CreateRiddlesPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const storyId = location.state?.storyId;
   const { showSuccess, showError } = useNotification();
 
   const [loading, setLoading] = useState(false);
@@ -80,8 +82,12 @@ const CreateRiddlesPage = () => {
 
       showSuccess('Riddle created successfully!');
       setTimeout(() => {
-        navigate(-1);
-      }, 1000);
+        if (storyId) {
+          navigate(`/story/${storyId}`);
+        } else {
+          navigate('/stories');
+        }
+      }, 500);
     } catch (error) {
       showError(error.message || 'Failed to create riddle');
     } finally {

@@ -4,13 +4,16 @@
  */
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card } from '../components';
 import './RiddleOptionsPage.css';
 
 const RiddleOptionsPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [selectedOption, setSelectedOption] = useState(null);
+
+  const storyId = location.state?.storyId;
 
   const options = [
     {
@@ -18,21 +21,31 @@ const RiddleOptionsPage = () => {
       title: ' Use Database Riddles',
       description: 'Choose from our extensive library of curated educational riddles',
       icon: '📚',
-      action: () => navigate('/gamemaster/riddles/database')
+      action: () => {
+        navigate('/gamemaster/riddles/database', { state: { storyId } });
+      }
     },
     {
       id: 'create',
       title: ' Create Custom Riddle',
       description: 'Create your own unique riddle tailored to your story',
       icon: '✏️',
-      action: () => navigate('/gamemaster/create-riddle')
+      action: () => {
+        navigate('/gamemaster/create-riddle', { state: { storyId } });
+      }
     }, 
     {
       id: 'default',
       title: ' Choose Default Riddles',
       description: 'Proceed with the default riddles for the selected story',
       icon: '🎲',
-      action: () => navigate('/gamemaster/riddles/default')
+      action: () => {
+        if (storyId) {
+          navigate(`/story/${storyId}`);
+        } else {
+          navigate('/stories');
+        }
+      }
     }
   ];
 

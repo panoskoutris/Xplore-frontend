@@ -15,6 +15,9 @@ import {
   StoryPanelPage,
   GamemasterDashboard,
   SolverDashboard,
+  RiddleOptionsPage,
+  CreateRiddlesPage,
+  DatabaseRiddlesPage
   AnswerRiddlePage
 } from '../pages';
 
@@ -85,6 +88,33 @@ const AppRouter = () => {
           element={
             <ProtectedRoute>
               <StoryPanelPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gamemaster/riddles"
+          element={
+            <ProtectedRoute requireRole="gamemaster">
+              <RiddleOptionsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gamemaster/create-riddle"
+          element={
+            <ProtectedRoute requireRole="gamemaster">
+              <CreateRiddlesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/gamemaster/riddles/database"
+          element={
+            <ProtectedRoute requireRole="gamemaster">
+              <DatabaseRiddlesPage />
             </ProtectedRoute>
           }
         />

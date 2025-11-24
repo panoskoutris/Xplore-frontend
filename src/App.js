@@ -14,8 +14,9 @@ import {
   RoleSelectionPage,
   StorySelectionPage,
   StoryViewPage,
-  GamemasterDashboard,    
-  SolverDashboard
+  GamemasterDashboard,
+  SolverDashboard,
+  DatabaseRiddlesPage
 } from './pages/index.js';
 import StoryPanelPage from './pages/StoryPanelPage.jsx';
 import AnswerRiddlePage from './pages/AnswerRiddlePage.jsx';
@@ -48,7 +49,7 @@ function App() {
                 {/* Gamemaster Routes */}
                 <Route path="/gamemaster" element={<GamemasterDashboard />} />
                 <Route path="/gamemaster/riddles" element={<RiddleOptionsPage />} />
-                <Route path="/gamemaster/riddles/database" element={<div>Database Riddles (To be implemented)</div>} />
+                <Route path="/gamemaster/riddles/database" element={<DatabaseRiddlesPage />} />
                 <Route path="/gamemaster/create-riddle" element={<CreateRiddlesPage />} />
 
                 {/* Fallback */}
