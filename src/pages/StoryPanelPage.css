@@ -183,6 +183,157 @@
   }
 }
 
+/* Riddles Section Styles */
+.riddles-section {
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-xl);
+  border-top: 2px solid var(--color-border);
+}
+
+.riddles-title {
+  font-size: 1.5rem;
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-text-primary);
+}
+
+.riddles-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.riddle-card {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.riddle-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.riddle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  cursor: pointer;
+  user-select: none;
+}
+
+.riddle-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+}
+
+.riddle-icon {
+  font-size: 1.5rem;
+}
+
+.riddle-type {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--color-primary);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.riddle-snippet {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.expand-icon {
+  font-size: 1.2rem;
+  color: var(--color-primary);
+  transition: transform 0.3s ease;
+}
+
+.riddle-expanded {
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+  background: white;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.riddle-full-content {
+  margin-bottom: var(--spacing-lg);
+}
+
+.riddle-full-content p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.riddle-image {
+  margin-bottom: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.riddle-image img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+}
+
+.riddle-answer-section {
+  margin-top: var(--spacing-lg);
+}
+
+.answer-riddle-btn {
+  font-size: 1.2rem;
+  padding: var(--spacing-lg) var(--spacing-xl);
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+
+.answer-riddle-btn:hover {
+  transform: scale(1.02);
+}
+
+.riddle-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.no-riddles {
+  margin-top: var(--spacing-xl);
+  padding: var(--spacing-xl);
+  text-align: center;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+.no-riddles p {
+  font-size: 1.1rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
 @media (max-width: 480px) {
   .story-panel-page {
     padding: var(--spacing-lg) var(--spacing-sm);
@@ -203,4 +354,14 @@
   .story-panel-content {
     padding: var(--spacing-md);
   }
+
+  .riddle-actions {
+    flex-direction: column;
+  }
+
+  .riddle-preview {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
+

@@ -3,10 +3,10 @@
  * View story panels and solve riddles
  */
 
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useRef } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, useApi, useStory, useNotification } from '../hooks';
-import { panelApi, answerApi, hintApi } from '../api';
+import { panelApi, answerApi, hintApi, riddleApi } from '../api';
 import { Button, Card, Input, Modal, Loader } from '../components';
 import './StoryPanelPage.css';
 
@@ -16,19 +16,72 @@ const StoryPanelPage = () => {
   const { currentPanel, goToPanel, incrementAttempts } = useStory();
   const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
+  const location = useLocation();
+  const hasRestoredState = useRef(false);
 
   const [panels, setPanels] = useState([]);
+  const [riddles, setRiddles] = useState([]);
   const [currentPanelIndex, setCurrentPanelIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [showHintModal, setShowHintModal] = useState(false);
   const [currentHint, setCurrentHint] = useState(null);
+  const [expandedRiddleId, setExpandedRiddleId] = useState(null);
+  const [failedRiddles, setFailedRiddles] = useState(new Set()); // Track failed riddles
+  const [solvedRiddles, setSolvedRiddles] = useState(new Set()); // Track solved riddles
+
+  // Load failed riddles from localStorage on component mount
+  // Clear on fresh load - users get a fresh start each time they visit the story
+  useEffect(() => {
+    // Clear failed riddles when story page first loads
+    localStorage.removeItem(`failedRiddles_${storyId}`);
+    setFailedRiddles(new Set());
+    
+    // Clear solved riddles when story page first loads - fresh start on each visit
+    localStorage.removeItem(`solvedRiddles_${storyId}`);
+    setSolvedRiddles(new Set());
+  }, [storyId]);
 
   const { loading, execute } = useApi();
 
   useEffect(() => {
     loadPanels();
+    loadRiddles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId]);
+
+  // Restore panel index from location state if returning from answer page (only once)
+  useEffect(() => {
+    if (!hasRestoredState.current && location.state?.currentPanelIndex !== undefined && panels.length > 0) {
+      const index = location.state.currentPanelIndex;
+      setCurrentPanelIndex(index);
+      if (panels[index]) {
+        goToPanel(panels[index]);
+      }
+      hasRestoredState.current = true;
+    }
+    
+    // Mark riddle as failed if user gave up after exhausting attempts (this can happen multiple times)
+    if (location.state?.failedRiddleId) {
+      setFailedRiddles(prev => {
+        const updated = new Set([...prev, location.state.failedRiddleId]);
+        // Persist to localStorage
+        localStorage.setItem(`failedRiddles_${storyId}`, JSON.stringify([...updated]));
+        return updated;
+      });
+    }
+    
+    // Mark riddle as solved if user answered correctly
+    if (location.state?.solvedRiddleId) {
+      setSolvedRiddles(prev => {
+        const updated = new Set([...prev, location.state.solvedRiddleId]);
+        // Persist to localStorage
+        localStorage.setItem(`solvedRiddles_${storyId}`, JSON.stringify([...updated]));
+        return updated;
+      });
+      // Clear the state so it doesn't keep re-running
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state?.failedRiddleId, location.state?.solvedRiddleId, location.pathname, panels, goToPanel, navigate, storyId]);
 
   const loadPanels = async () => {
     try {
@@ -42,14 +95,35 @@ const StoryPanelPage = () => {
     }
   };
 
-  const handleSubmitAnswer = async () => {
+  const loadRiddles = async () => {
+    try {
+      const data = await execute(() => riddleApi.getStoryRiddles(user.id, storyId));
+      setRiddles(data || []);
+    } catch (error) {
+      console.error('Failed to load riddles:', error);
+    }
+  };
+
+  // Randomly assign riddles to panels
+  const getPanelRiddles = (panelIndex) => {
+    if (!riddles.length || !panels.length) return [];
+    
+    // Distribute riddles evenly across panels - each riddle appears in only one panel
+    const riddlesPerPanel = Math.ceil(riddles.length / panels.length);
+    const startIdx = panelIndex * riddlesPerPanel;
+    const endIdx = Math.min(startIdx + riddlesPerPanel, riddles.length);
+    
+    const result = riddles.slice(startIdx, endIdx);
+    return result;
+  };
+
+  const handleSubmitAnswer = async (riddleId, riddleAnswer) => {
     if (!answer.trim()) {
       showError('Please enter an answer');
       return;
     }
 
     try {
-      const riddleId = currentPanel?.riddle_id || 1;
       await execute(() =>
         answerApi.submitAnswer(user.id, storyId, riddleId, {
           answerText: answer,
@@ -57,28 +131,18 @@ const StoryPanelPage = () => {
         })
       );
 
-      showSuccess('Correct! Moving to next panel...');
+      showSuccess('Correct answer!');
       incrementAttempts();
       setAnswer('');
-
-      // Move to next panel
-      if (currentPanelIndex < panels.length - 1) {
-        const nextIndex = currentPanelIndex + 1;
-        setCurrentPanelIndex(nextIndex);
-        goToPanel(panels[nextIndex]);
-      } else {
-        showSuccess('Story completed!');
-        navigate('/solver');
-      }
+      setExpandedRiddleId(null);
     } catch (error) {
       showError('Incorrect answer. Try again!');
       incrementAttempts();
     }
   };
 
-  const handleRequestHint = async () => {
+  const handleRequestHint = async (riddleId) => {
     try {
-      const riddleId = currentPanel?.riddle_id || 1;
       const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
       setCurrentHint(data);
       setShowHintModal(true);
@@ -108,6 +172,7 @@ const StoryPanelPage = () => {
   }
 
   const panel = panels[currentPanelIndex];
+  const panelRiddles = getPanelRiddles(currentPanelIndex);
 
   return (
     <div className="story-panel-page">
@@ -127,28 +192,93 @@ const StoryPanelPage = () => {
             <p>{panel.content}</p>
           </div>
 
-          {panel.hasRiddle && (
-            <div className="riddle-section">
-              <h3>🧩 Riddle</h3>
-              <p className="riddle-text">{panel.riddleContent || 'Solve this riddle to continue...'}</p>
+          {/* Riddles Section */}
+          {panelRiddles.length > 0 && (
+            <div className="riddles-section">
+              <h3 className="riddles-title">🧩 Riddles for this Panel</h3>
+              <div className="riddles-list">
+                {panelRiddles.map((riddle, index) => (
+                  <div key={`${riddle.id}-${index}`} className="riddle-card">
+                    <div 
+                      className="riddle-header"
+                      onClick={() => setExpandedRiddleId(
+                        expandedRiddleId === riddle.id ? null : riddle.id
+                      )}
+                    >
+                      <div className="riddle-preview">
+                        <span className="riddle-icon">🎯</span>
+                        <span className="riddle-type">{riddle.riddle_type}</span>
+                        <p className="riddle-snippet">
+                          {riddle.riddle_content?.substring(0, 50)}
+                          {riddle.riddle_content?.length > 50 ? '...' : ''}
+                        </p>
+                      </div>
+                      <span className="expand-icon">
+                        {expandedRiddleId === riddle.id ? '▼' : '▶'}
+                      </span>
+                    </div>
 
-              <div className="answer-section">
-                <Input
-                  label="Your Answer"
-                  name="answer"
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Enter your answer..."
-                />
-                <div className="answer-actions">
-                  <Button variant="primary" onClick={handleSubmitAnswer}>
-                    Submit Answer
-                  </Button>
-                  <Button variant="secondary" onClick={handleRequestHint}>
-                    💡 Get Hint
-                  </Button>
-                </div>
+                    {expandedRiddleId === riddle.id && (
+                      <div className="riddle-expanded">
+                        <div className="riddle-full-content">
+                          <p>{riddle.riddle_content}</p>
+                        </div>
+                        
+                        {riddle.image_url && (
+                          <div className="riddle-image">
+                            <img src={riddle.image_url} alt="Riddle" />
+                          </div>
+                        )}
+
+                        <div className="riddle-answer-section">
+                          <Button 
+                            variant="primary" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Check if riddle is already solved
+                              if (solvedRiddles.has(String(riddle.id))) {
+                                showError('You already solved this riddle! Keep doing amazing! 🎉');
+                                return;
+                              }
+                              navigate(`/riddle/${riddle.id}/answer`, { 
+                                state: { 
+                                  riddle: riddle, 
+                                  storyId: storyId,
+                                  currentPanelIndex: currentPanelIndex,
+                                  returnPath: `/story/${storyId}/panel`,
+                                  solvedRiddles: Array.from(solvedRiddles)
+                                }
+                              });
+                            }}
+                            disabled={failedRiddles.has(String(riddle.id)) || solvedRiddles.has(String(riddle.id))}
+                            title={
+                              failedRiddles.has(String(riddle.id)) 
+                                ? 'You have exhausted all attempts for this riddle'
+                                : solvedRiddles.has(String(riddle.id))
+                                ? 'You have already solved this riddle'
+                                : ''
+                            }
+                            fullWidth
+                            className="answer-riddle-btn"
+                          >
+                            {failedRiddles.has(String(riddle.id)) 
+                              ? '❌ No More Attempts' 
+                              : solvedRiddles.has(String(riddle.id))
+                              ? '✅ Already Solved'
+                              : '🎯 Go to Answer Page'}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
+            </div>
+          )}
+
+          {panelRiddles.length === 0 && (
+            <div className="no-riddles">
+              <p>📖 No riddles for this panel. Continue reading!</p>
             </div>
           )}
 

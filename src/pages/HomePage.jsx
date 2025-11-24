@@ -3,8 +3,8 @@
  * Landing page with role selection or redirect to dashboard
  */
 
-import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import { Button, Card } from '../components';
 import './HomePage.css';
@@ -12,20 +12,35 @@ import './HomePage.css';
 const HomePage = () => {
   const { isAuthenticated, user, hasRole } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const hasRedirected = useRef(false);
+
+  console.log('HomePage rendering! pathname:', location.pathname);
 
   useEffect(() => {
+    console.log('HomePage useEffect running. pathname:', location.pathname, 'hasRedirected:', hasRedirected.current);
+    // Only redirect once and only if we're actually on the homepage
+    if (hasRedirected.current || location.pathname !== '/') {
+      console.log('Skipping redirect');
+      return;
+    }
+    
     if (isAuthenticated && !hasRole()) {
       // Redirect to role selection if no role selected
+      console.log('Redirecting to role-selection');
+      hasRedirected.current = true;
       navigate('/role-selection');
     } else if (isAuthenticated && hasRole()) {
       // Redirect to appropriate dashboard based on role
+      console.log('Redirecting to dashboard for role:', user.role);
+      hasRedirected.current = true;
       if (user.role === 'gamemaster') {
         navigate('/gamemaster');
       } else if (user.role === 'solver') {
         navigate('/solver');
       }
     }
-  }, [isAuthenticated, hasRole, user, navigate]);
+  }, [isAuthenticated, hasRole, user, navigate, location.pathname]);
 
   if (!isAuthenticated) {
     return (
