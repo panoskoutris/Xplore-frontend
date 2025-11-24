@@ -7,7 +7,7 @@ import React from 'react';
 import { Button } from './index';
 import './IncorrectAnswerModal.css';
 
-const IncorrectAnswerModal = ({ onRetry, attemptsRemaining }) => {
+const IncorrectAnswerModal = ({ onRetry, onGoBack, attemptsRemaining }) => {
   return (
     <div className="modal-overlay" onClick={onRetry}>
       <div className="modal-content incorrect-answer-modal" onClick={(e) => e.stopPropagation()}>
@@ -30,15 +30,35 @@ const IncorrectAnswerModal = ({ onRetry, attemptsRemaining }) => {
         </div>
 
         <div className="modal-footer">
-          <Button 
-            variant={attemptsRemaining > 0 ? 'primary' : 'secondary'} 
-            fullWidth 
-            size="large" 
-            onClick={onRetry}
-            disabled={attemptsRemaining === 0}
-          >
-            {attemptsRemaining > 0 ? 'Try Again' : 'Go Back'}
-          </Button>
+          {attemptsRemaining > 0 ? (
+            <>
+              <Button 
+                variant="primary" 
+                fullWidth 
+                size="large" 
+                onClick={onRetry}
+              >
+                Try Again
+              </Button>
+              <Button 
+                variant="ghost" 
+                fullWidth 
+                size="large" 
+                onClick={onGoBack}
+              >
+                Go Back
+              </Button>
+            </>
+          ) : (
+            <Button 
+              variant="secondary" 
+              fullWidth 
+              size="large" 
+              onClick={onGoBack}
+            >
+              Go Back
+            </Button>
+          )}
         </div>
       </div>
     </div>

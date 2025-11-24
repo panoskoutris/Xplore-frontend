@@ -46,7 +46,11 @@ const StorySelectionPage = () => {
   const handleSelectStory = (story) => {
     console.log('Selected story:', story);
     startStory(story);
-    navigate(`/story/${story.id}`);
+    if (isGamemaster()) {
+      navigate('/gamemaster/riddles', { state: { storyId: story.id } });
+    } else {
+      navigate(`/story/${story.id}`);
+    }
   };
 
   if (loading) {

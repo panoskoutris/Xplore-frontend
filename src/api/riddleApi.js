@@ -17,6 +17,18 @@ export const getAllRiddles = async (accountId) => {
 };
 
 /**
+ * Get riddles for a specific story
+ * @param {number} accountId - Account ID
+ * @param {number} storyId - Story ID
+ * @returns {Promise} - API response with riddles array
+ */
+export const getStoryRiddles = async (accountId, storyId) => {
+  return handleApiResponse(
+    apiClient.get(`/account/${accountId}/story/${storyId}/riddle`)
+  );
+};
+
+/**
  * Create custom riddle
  * @param {number} accountId - Account ID (gamemaster)
  * @param {number} storyId - Story ID
@@ -48,6 +60,7 @@ export const updateRiddle = async (accountId, storyId, riddleId, riddleData) => 
 
 const riddleApi = {
   getAllRiddles,
+  getStoryRiddles,
   createCustomRiddle,
   updateRiddle
 };
