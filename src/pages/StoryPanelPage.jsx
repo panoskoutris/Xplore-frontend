@@ -13,7 +13,7 @@ import './StoryPanelPage.css';
 const StoryPanelPage = () => {
   const { storyId } = useParams();
   const { user } = useAuth();
-  const { currentPanel, goToPanel, incrementAttempts } = useStory();
+  const { currentStory, currentPanel, goToPanel, incrementAttempts } = useStory();
   const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
@@ -25,6 +25,7 @@ const StoryPanelPage = () => {
   const [answer, setAnswer] = useState('');
   const [showHintModal, setShowHintModal] = useState(false);
   const [currentHint, setCurrentHint] = useState(null);
+  const [storyTitle, setStoryTitle] = useState('');
   const [expandedRiddleId, setExpandedRiddleId] = useState(null);
   const [failedRiddles, setFailedRiddles] = useState(new Set()); // Track failed riddles
   const [solvedRiddles, setSolvedRiddles] = useState(new Set()); // Track solved riddles
@@ -89,6 +90,8 @@ const StoryPanelPage = () => {
       setPanels(data || []);
       if (data && data.length > 0) {
         goToPanel(data[0]);
+        // Get story title from first panel or currentStory
+        setStoryTitle(data[0]?.story_title || currentStory?.title || currentStory?.name || 'the story');
       }
     } catch (error) {
       console.error('Failed to load panels:', error);
@@ -134,6 +137,19 @@ const StoryPanelPage = () => {
       showSuccess('Correct answer!');
       incrementAttempts();
       setAnswer('');
+
+      // Move to next panel
+      if (currentPanelIndex < panels.length - 1) {
+        const nextIndex = currentPanelIndex + 1;
+        setCurrentPanelIndex(nextIndex);
+        goToPanel(panels[nextIndex]);
+      } else {
+        // This is the last panel - navigate to completion page
+        showSuccess('Story completed!');
+        navigate('/story-completion', {
+          state: { storyName: storyTitle || currentStory?.title || currentStory?.name || 'the story' }
+        });
+      }
       setExpandedRiddleId(null);
     } catch (error) {
       showError('Incorrect answer. Try again!');
@@ -290,13 +306,23 @@ const StoryPanelPage = () => {
             >
               ← Previous
             </Button>
-            <Button
-              variant="primary"
-              onClick={handleNextPanel}
-              disabled={currentPanelIndex === panels.length - 1}
-            >
-              Next →
-            </Button>
+            {currentPanelIndex === panels.length - 1 ? (
+              <Button
+                variant="primary"
+                onClick={() => navigate('/story-completion', {
+                  state: { storyName: storyTitle || currentStory?.title || currentStory?.name || 'the story' }
+                })}
+              >
+                🎉 Complete Story
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={handleNextPanel}
+              >
+                Next →
+              </Button>
+            )}
           </div>
         </Card>
       )}

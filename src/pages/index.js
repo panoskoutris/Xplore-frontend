@@ -15,4 +15,5 @@ export { default as CreateRiddlesPage } from './CreateRiddlesPage.jsx';
 export { default as DatabaseRiddlesPage } from './DatabaseRiddlesPage.jsx';
 export { default as GamemasterDashboard } from './GamemasterDashboard.jsx';
 export { default as SolverDashboard } from './SolverDashboard.jsx';
+export { default as StoryCompletionPage } from './StoryCompletionPage.jsx';
 

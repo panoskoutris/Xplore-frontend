@@ -100,31 +100,76 @@ const SolverDashboard = () => {
       </div>
 
       <div className="dashboard-content">
-        <section className="dashboard-section">
-          <h2>Get Started</h2>
-          <div className="cards-grid">
-            <Card title="📚 Choose a Story" hoverable>
-              <p>Browse and select from our collection of interactive educational stories.</p>
-              <Button variant="primary" onClick={() => navigate('/stories')} fullWidth>
-                Choose Story
-              </Button>
-            </Card>
-
-            <Card title="🎯 Your Progress" hoverable>
-              <p>Track your learning journey and see how far you've come.</p>
-              <div className="progress-stats">
-                <span>📖 Stories: 0</span>
-                <span>✅ Completed: 0</span>
+        {/* Top Row: Stories and Invitations */}
+        <div className="dashboard-row">
+          {/* Stories Section */}
+          <section className="dashboard-section stories-section">
+            <div className="section-header">
+              <div className="section-icon">📚</div>
+              <div className="section-info">
+                <h2>Choose a Story</h2>
+                <p>Browse and select from our collection of interactive educational stories</p>
+              </div>
+            </div>
+            <Card className="section-card">
+              <div className="section-content">
+                <p>Embark on exciting learning adventures through interactive storytelling. Each story is designed to challenge your knowledge and critical thinking skills.</p>
+                <Button variant="primary" size="large" onClick={() => navigate('/stories')}>
+                  Browse Stories →
+                </Button>
               </div>
             </Card>
+          </section>
 
-            <Card title="💌 Invitations" hoverable>
-              <p>Check for new story invitations from gamemasters.</p>
-              <Button variant="secondary" onClick={handleViewInvitations} fullWidth>
-                View Invitations
-              </Button>
+          {/* Invitations Section */}
+          <section className="dashboard-section invitations-section">
+            <div className="section-header">
+              <div className="section-icon">💌</div>
+              <div className="section-info">
+                <h2>Story Invitations</h2>
+                <p>Join exciting stories shared by gamemasters</p>
+              </div>
+            </div>
+            <Card className="section-card">
+              <div className="section-content">
+                <p>Gamemasters can invite you to participate in custom stories. Check your invitations and join collaborative learning experiences.</p>
+                <Button variant="secondary" size="large" onClick={handleViewInvitations}>
+                  View Invitations ({invitations.length})
+                </Button>
+              </div>
             </Card>
+          </section>
+        </div>
+
+        {/* Bottom Row: Progress Section (Full Width) */}
+        <section className="dashboard-section progress-section">
+          <div className="section-header">
+            <div className="section-icon">🎯</div>
+            <div className="section-info">
+              <h2>Your Progress</h2>
+              <p>Track your learning journey and achievements</p>
+            </div>
           </div>
+          <Card className="section-card">
+            <div className="progress-grid">
+              <div className="progress-item">
+                <div className="progress-value">0</div>
+                <div className="progress-label">📖 Stories Started</div>
+              </div>
+              <div className="progress-item">
+                <div className="progress-value">0</div>
+                <div className="progress-label">✅ Stories Completed</div>
+              </div>
+              <div className="progress-item">
+                <div className="progress-value">0</div>
+                <div className="progress-label">🧩 Riddles Solved</div>
+              </div>
+              <div className="progress-item">
+                <div className="progress-value">0</div>
+                <div className="progress-label">💡 Hints Used</div>
+              </div>
+            </div>
+          </Card>
         </section>
       </div>
 

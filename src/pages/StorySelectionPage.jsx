@@ -1,4 +1,4 @@
-﻿/**
+﻿﻿/**
  * StorySelectionPage Component
  * Choose and start a story
  */
@@ -62,41 +62,43 @@ const StorySelectionPage = () => {
       <div className="page-header">
         <h1>Choose Your Story</h1>
         <p>Select a story to begin your learning adventure</p>
+        {isGamemaster() && (
+          <div className="riddle-button-header">
+            <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
+              + Riddle Options
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="stories-grid">
         {stories.length > 0 ? (
-          <>
-            {stories.map((story) => (
-              <Card
-                key={story.id}
-                title={story.title}
-                subtitle={`Difficulty: ${story.difficulty || 'Medium'}`}
-                hoverable
-                clickable
-                onClick={() => handleSelectStory(story)}
-                footer={
-                  <Button variant="primary" fullWidth>
-                    Start Story
-                  </Button>
-                }
-              >
-                <p>{story.description || 'An exciting educational adventure awaits!'}</p>
-                <div className="story-meta">
-                  <span>Panels: {story.panels?.length || story.totalPanels || 0}</span>
-                  <span>Riddles: {story.riddles?.length || story.totalRiddles || 0}</span>
-                </div>
-              </Card>
-            ))}
-            {/* Gamemaster-specific riddle options button removed per new flow */}
-          </>
+          stories.map((story) => (
+            <Card
+              key={story.id}
+              hoverable
+              clickable
+              onClick={() => handleSelectStory(story)}
+              footer={
+                <Button variant="primary" fullWidth>
+                  Start Story
+                </Button>
+              }
+            >
+              <h3 className="story-title">{story.title}</h3>
+              <p className="story-description">{story.description || 'An exciting educational adventure awaits!'}</p>
+              <div className="story-difficulty">Difficulty: {story.difficulty || 'Medium'}</div>
+              <div className="story-meta">
+                <span>📖 {story.panels?.length || story.totalPanels || 0} Panels</span>
+                <span>🧩 {story.riddles?.length || story.totalRiddles || 0} Riddles</span>
+              </div>
+            </Card>
+          ))
         ) : (
-          <>
           <div className="no-stories">
             <p>No stories available at the moment.</p>
             <Button onClick={loadStories}>Refresh</Button>
           </div>
-          </>
         )}
       </div>
     </div>
