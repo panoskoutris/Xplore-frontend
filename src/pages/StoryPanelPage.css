@@ -74,6 +74,8 @@
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid rgba(102, 126, 234, 0.1);
   position: relative;
+  margin: 0;
+  padding: 0;
 }
 
 .story-panel::before {
@@ -272,8 +274,9 @@
 .panel-with-riddle {
   display: grid;
   grid-template-columns: 1fr 420px;
-  gap: 2rem;
-  align-items: start;
+  gap: 0;
+  align-items: stretch;
+  height: 100%;
 }
 
 .panel-content {
@@ -286,6 +289,7 @@
   display: flex;
   flex-direction: column;
   gap: 0;
+  height: 100%;
 }
 
 /* Panel Image Styles */
@@ -303,6 +307,7 @@
   border: none;
   border-bottom: 1px solid #e5e7eb;
   background: #f8fafc;
+  margin: 0;
 }
 
 .panel-image::before {
@@ -377,6 +382,10 @@
   flex: 1;
   padding: 2rem 2.5rem;
   background: white;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
 }
 
 .panel-text-content p {
@@ -393,11 +402,12 @@
 .riddles-section {
   position: sticky;
   top: 1rem;
-  padding: 1rem;
+  padding: 2rem 1rem 1rem 2rem;
+  border-left: 1px solid #e5e7eb;
+  background: #f8fafc;
+  height: 100%;
+  min-height: calc(100vh - 200px);
 }
-
-/* Enhanced riddles section styling */
-.riddles-section {\n  border-left: 1px solid #e5e7eb;\n  background: #f8fafc;\n}
 
 .riddle-card-compact {
   background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
@@ -785,12 +795,17 @@
 @media (max-width: 1024px) {
   .panel-with-riddle {
     grid-template-columns: 1fr;
+    gap: 0;
   }
 
   .riddles-section {
     position: static;
-    max-width: 600px;
-    margin: 0 auto;
+    max-width: 100%;
+    margin: 0;
+    border-left: none;
+    border-top: 1px solid #e5e7eb;
+    padding: 1rem;
+    min-height: auto;
   }
   
   .panel-image img {
