@@ -206,7 +206,23 @@ const StoryPanelPage = () => {
           <h2>{panel.title || `Panel ${panel.order}`}</h2>
           <div className="panel-with-riddle">
             <div className="panel-content">
-              <p>{panel.content}</p>
+              {/* Panel Image Area - Always visible */}
+              <div className="panel-image">
+                {panel.image_url ? (
+                  <img src={panel.image_url} alt={panel.title || `Panel ${panel.order}`} />
+                ) : (
+                  <div className="panel-image-placeholder">
+                    <div className="placeholder-icon">🖼️</div>
+                    <span className="placeholder-text">Panel Image Area</span>
+                    <span className="placeholder-subtext">Image will appear here when available</span>
+                  </div>
+                )}
+              </div>
+              
+              {/* Panel Text Content */}
+              <div className="panel-text-content">
+                <p>{panel.content}</p>
+              </div>
             </div>
 
             {/* Riddles Section */}

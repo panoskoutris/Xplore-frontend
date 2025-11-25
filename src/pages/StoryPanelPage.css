@@ -3,8 +3,8 @@
 .story-panel-page {
   min-height: 100vh;
   padding: 2rem 1.5rem;
-  background: linear-gradient(to bottom, #f8fafc, #ffffff);
-  animation: fadeIn 0.5s ease-in;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 25%, #ffffff 100%);
+  animation: fadeIn 0.6s ease-out;
 }
 
 @keyframes fadeIn {
@@ -23,19 +23,35 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 2rem;
-  padding: 1rem 1.5rem;
+  padding: 1.25rem 2rem;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  transition: all 0.3s ease;
+}
+
+.story-header:hover {
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12), 0 2px 5px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
 }
 
 .panel-indicator {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #667eea;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 0.75rem 1.25rem;
+  border-radius: 25px;
+  box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.3px;
+  transition: all 0.3s ease;
+}
+
+.panel-indicator:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
 .story-panel-container {
@@ -51,26 +67,55 @@
 }
 
 .story-panel {
-  background: white;
-  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff 0%, #fafbfc 100%);
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(102, 126, 234, 0.1);
+  position: relative;
+}
+
+.story-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  opacity: 0.8;
 }
 
 .story-panel:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 .story-panel h2 {
   margin: 0;
-  padding: 1.75rem 2rem;
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #1e293b;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
-  border-bottom: 2px solid #e2e8f0;
+  padding: 2rem 2.5rem 1.5rem;
+  font-size: 1.875rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+.story-panel h2::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 2px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 1px;
 }
 
 .story-panel-hero {
@@ -233,43 +278,147 @@
 
 .panel-content {
   min-width: 0;
-  padding: 2rem;
+  padding: 0;
+  background: transparent;
+  margin: 0;
+  border-radius: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.panel-content p {
+/* Panel Image Styles */
+.panel-image {
+  width: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+  transition: all 0.3s ease;
+  position: relative;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
+
+.panel-image::before {
+  display: none;
+}
+
+.panel-image img {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  min-height: 200px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+  border: none;
+}
+
+.panel-image:hover img {
+  transform: scale(1.01);
+}
+
+/* Image Placeholder Styles */
+.panel-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: none;
+  border-bottom: 2px dashed #cbd5e1;
+  border-radius: 0;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.panel-image-placeholder:hover {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  border-bottom-color: #667eea;
+}
+
+.placeholder-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.4;
+  transition: all 0.3s ease;
+}
+
+.panel-image-placeholder:hover .placeholder-icon {
+  opacity: 0.6;
+  transform: scale(1.05);
+}
+
+.placeholder-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.2px;
+}
+
+.placeholder-subtext {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Panel Text Content */
+.panel-text-content {
+  flex: 1;
+  padding: 2rem 2.5rem;
+  background: white;
+}
+
+.panel-text-content p {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   line-height: 1.8;
-  color: #334155;
-  font-weight: 400;
+  color: #2d3748;
+  font-weight: 500;
+  text-align: justify;
+  letter-spacing: 0.2px;
 }
 
 /* Riddles Section Styles - Compact Design */
 .riddles-section {
   position: sticky;
   top: 1rem;
+  padding: 1rem;
 }
 
+/* Enhanced riddles section styling */
+.riddles-section {\n  border-left: 1px solid #e5e7eb;\n  background: #f8fafc;\n}
+
 .riddle-card-compact {
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-  border: 2px solid #e2e8f0;
-  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   width: 100%;
-  animation: slideInRight 0.5s ease-out;
+  animation: slideInRight 0.6s ease-out;
 }
 
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(30px);
+    transform: translateX(40px) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -280,9 +429,9 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
   background-size: 200% 100%;
-  animation: gradientShift 3s ease infinite;
+  animation: gradientShift 4s ease infinite;
 }
 
 @keyframes gradientShift {
@@ -296,8 +445,8 @@
 
 .riddle-card-compact:hover {
   border-color: #667eea;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2), 0 4px 8px rgba(102, 126, 234, 0.1);
-  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2), 0 4px 10px rgba(102, 126, 234, 0.1);
+  transform: translateY(-5px) scale(1.02);
 }
 
 .riddle-header-compact {
@@ -333,18 +482,20 @@
 
 .riddle-badge {
   display: inline-block;
-  padding: 0.3rem 0.75rem;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  padding: 0.4rem 0.875rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  border-radius: 15px;
+  font-size: 0.8rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.25);
+  letter-spacing: 0.7px;
+  box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
   width: fit-content;
   position: relative;
   overflow: hidden;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
 
 .riddle-badge::after {
@@ -355,14 +506,19 @@
   width: 0;
   height: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.25);
   transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
+  transition: all 0.5s ease;
+}
+
+.riddle-card-compact:hover .riddle-badge {
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
 .riddle-card-compact:hover .riddle-badge::after {
-  width: 200px;
-  height: 200px;
+  width: 150px;
+  height: 150px;
 }
 
 .riddle-id {
@@ -592,16 +748,38 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem 2rem;
-  background: linear-gradient(to top, #f8fafc, #ffffff);
-  border-top: 2px solid #e2e8f0;
-  gap: 1rem;
+  padding: 2rem 2.5rem;
+  background: linear-gradient(145deg, #f8fafc 0%, #ffffff 100%);
+  border-top: 1px solid #e5e7eb;
+  gap: 1.5rem;
+  position: relative;
+}
+
+.panel-navigation::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #667eea, transparent);
 }
 
 .panel-navigation button {
-  font-weight: 600;
-  padding: 0.65rem 1.5rem;
-  min-width: 120px;
+  font-weight: 700;
+  padding: 0.875rem 1.75rem;
+  min-width: 140px;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  font-size: 0.9rem;
+}
+
+.panel-navigation button:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
 @media (max-width: 1024px) {
@@ -613,6 +791,19 @@
     position: static;
     max-width: 600px;
     margin: 0 auto;
+  }
+  
+  .panel-image img {
+    max-height: 250px;
+    min-height: 180px;
+  }
+  
+  .panel-image-placeholder {
+    height: 180px;
+  }
+  
+  .placeholder-icon {
+    font-size: 2.5rem;
   }
 }
 
@@ -637,10 +828,35 @@
   }
 
   .panel-content {
+    gap: 0;
+  }
+  
+  .panel-text-content {
     padding: 1.5rem;
   }
+  
+  .panel-image img {
+    max-height: 200px;
+    min-height: 150px;
+  }
+  
+  .panel-image-placeholder {
+    height: 150px;
+  }
+  
+  .placeholder-icon {
+    font-size: 2rem;
+  }
+  
+  .placeholder-text {
+    font-size: 0.9rem;
+  }
+  
+  .placeholder-subtext {
+    font-size: 0.75rem;
+  }
 
-  .panel-content p {
+  .panel-text-content p {
     font-size: 1rem;
   }
 
@@ -651,6 +867,10 @@
 
   .panel-navigation button {
     max-width: 100%;
+  }
+  
+  .riddles-section {
+    padding: 0.75rem;
   }
 }
 
@@ -665,10 +885,35 @@
   }
 
   .panel-content {
+    gap: 0;
+  }
+  
+  .panel-text-content {
     padding: 1.25rem;
   }
+  
+  .panel-image img {
+    max-height: 180px;
+    min-height: 120px;
+  }
+  
+  .panel-image-placeholder {
+    height: 120px;
+  }
+  
+  .placeholder-icon {
+    font-size: 1.5rem;
+  }
+  
+  .placeholder-text {
+    font-size: 0.85rem;
+  }
+  
+  .placeholder-subtext {
+    font-size: 0.7rem;
+  }
 
-  .panel-content p {
+  .panel-text-content p {
     font-size: 0.95rem;
     line-height: 1.7;
   }
@@ -683,6 +928,10 @@
 
   .riddle-action-compact {
     padding: 0 1.25rem 1.25rem;
+  }
+  
+  .riddles-section {
+    padding: 0.5rem;
   }
 }
 
