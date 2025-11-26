@@ -107,17 +107,19 @@ const StoryPanelPage = () => {
     }
   };
 
-  // Randomly assign riddles to panels
+  // Assign riddles to panels - only the first N panels get riddles where N = riddles.length
   const getPanelRiddles = (panelIndex) => {
     if (!riddles.length || !panels.length) return [];
     
-    // Distribute riddles evenly across panels - each riddle appears in only one panel
-    const riddlesPerPanel = Math.ceil(riddles.length / panels.length);
-    const startIdx = panelIndex * riddlesPerPanel;
-    const endIdx = Math.min(startIdx + riddlesPerPanel, riddles.length);
+    // Only assign one riddle per panel, and only to the first N panels
+    // where N is the number of riddles available
+    if (panelIndex < riddles.length) {
+      // This panel gets exactly one riddle
+      return [riddles[panelIndex]];
+    }
     
-    const result = riddles.slice(startIdx, endIdx);
-    return result;
+    // This panel has no riddles (story-only panel)
+    return [];
   };
 
   const handleSubmitAnswer = async (riddleId, riddleAnswer) => {
