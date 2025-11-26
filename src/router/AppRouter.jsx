@@ -17,7 +17,7 @@ import {
   SolverDashboard,
   RiddleOptionsPage,
   CreateRiddlesPage,
-  DatabaseRiddlesPage
+  DatabaseRiddlesPage,
   AnswerRiddlePage
 } from '../pages';
 
