@@ -266,6 +266,9 @@ const AnswerRiddlePage = () => {
         <CorrectAnswerModal
           riddleTitle={riddle.title}
           onClose={handleCorrectAnswerClose}
+          storyId={storyId}
+          nextPanelIndex={currentPanelIndex + 1}
+          navigate={navigate}
         />
       )}
 

@@ -7,7 +7,19 @@ import React from 'react';
 import { Button } from './index';
 import './CorrectAnswerModal.css';
 
-const CorrectAnswerModal = ({ riddleTitle, onClose }) => {
+const CorrectAnswerModal = ({ riddleTitle, onClose, storyId, nextPanelIndex, navigate }) => {
+  const handleContinue = () => {
+    if (navigate && storyId && nextPanelIndex !== undefined) {
+      // Navigate back to story panel page with the next panel index
+      navigate(`/story/${storyId}/panel`, {
+        state: { currentPanelIndex: nextPanelIndex }
+      });
+    } else {
+      // Fallback to onClose if navigation props not provided
+      onClose();
+    }
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content correct-answer-modal" onClick={(e) => e.stopPropagation()}>
@@ -24,7 +36,7 @@ const CorrectAnswerModal = ({ riddleTitle, onClose }) => {
         </div>
 
         <div className="modal-footer">
-          <Button variant="primary" fullWidth size="large" onClick={onClose}>
+          <Button variant="primary" fullWidth size="large" onClick={handleContinue}>
             Continue →
           </Button>
         </div>
