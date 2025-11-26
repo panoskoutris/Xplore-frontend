@@ -1,28 +1,28 @@
 /**
  * CorrectAnswerModal Component (M-10)
  * Displays congratulations message when riddle is answered correctly
+ * Session state is managed via StorySessionContext
  */
 
 import React from 'react';
 import { Button } from './index';
 import './CorrectAnswerModal.css';
 
-const CorrectAnswerModal = ({ riddleTitle, onClose, storyId, nextPanelIndex, navigate }) => {
+const CorrectAnswerModal = ({ riddleTitle, onClose, storyId, nextPanelIndex, navigate, riddleId }) => {
   const handleContinue = () => {
-    if (navigate && storyId && nextPanelIndex !== undefined) {
-      // Navigate back to story panel page with the next panel index
-      navigate(`/story/${storyId}/panel`, {
-        state: { currentPanelIndex: nextPanelIndex }
-      });
-    } else {
-      // Fallback to onClose if navigation props not provided
-      onClose();
-    }
+    // Call onClose first to trigger session locking in AnswerRiddlePage
+    onClose();
+    // Then navigate to the next panel
+    navigate(`/story/${storyId}/panel`, {
+      state: { 
+        currentPanelIndex: nextPanelIndex
+      }
+    });
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content correct-answer-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay">
+      <div className="modal-content correct-answer-modal">
         <div className="modal-body congratulations">
           <div className="congratulations-icon">🎉</div>
           <h2>Congratulations!</h2>

@@ -1,11 +1,13 @@
 /**
  * AnswerRiddlePage Component (M-9)
  * Displays a riddle and allows user to submit an answer
+ * Uses StorySessionContext to maintain session-level riddle locking
  */
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, useNotification } from '../hooks';
+import { useStorySession } from '../context/StorySessionContext';
 import { Button, Input, Card, Loader } from '../components';
 import HintModal from '../components/HintModal';
 import CorrectAnswerModal from '../components/CorrectAnswerModal';
@@ -20,13 +22,13 @@ const AnswerRiddlePage = () => {
   const { user } = useAuth();
   const { showError } = useNotification();
 
-
+  // Get session-level riddle locking from context
+  const { markRiddleSolved, markRiddleFailed } = useStorySession();
 
   const [riddle, setRiddle] = useState(location.state?.riddle || null);
   const [storyId] = useState(location.state?.storyId);
-  const [currentPanelIndex] = useState(location.state?.currentPanelIndex || 0);
+  const [currentPanelIndex] = useState(location.state?.currentPanelIndex !== undefined ? location.state.currentPanelIndex : 0);
   const [returnPath] = useState(location.state?.returnPath);
-  const [solvedRiddles] = useState(location.state?.solvedRiddles || []);
   const [loading, setLoading] = useState(!location.state?.riddle);
   const [submitting, setSubmitting] = useState(false);
   const [answer, setAnswer] = useState('');
@@ -47,7 +49,7 @@ const AnswerRiddlePage = () => {
     } else {
       setLoading(false);
     }
-  }, [riddle, storyId, navigate, showError]);
+  }, [riddle, storyId, riddleId, navigate, showError]);
 
   const handleRequestHint = async () => {
     setShowHint(true);
@@ -102,12 +104,13 @@ const AnswerRiddlePage = () => {
 
   const handleCorrectAnswerClose = () => {
     setShowCorrect(false);
-    // Navigate back to the story panel page
+    // Mark this riddle as solved in session context
+    markRiddleSolved(riddleId);
+    
     if (returnPath) {
       navigate(returnPath, { 
         state: { 
-          currentPanelIndex,
-          solvedRiddleId: String(riddleId)
+          currentPanelIndex
         }
       });
     } else {
@@ -125,12 +128,15 @@ const AnswerRiddlePage = () => {
     // Check if we've exhausted all attempts
     const exhaustedAttempts = isExhausted || attempts >= maxAttempts;
     
-    // Navigate back to the story panel page
+    // Mark riddle as failed in session context if attempts exhausted
+    if (exhaustedAttempts) {
+      markRiddleFailed(riddleId);
+    }
+    
     if (returnPath) {
       navigate(returnPath, { 
         state: { 
-          currentPanelIndex,
-          failedRiddleId: exhaustedAttempts ? String(riddleId) : null
+          currentPanelIndex
         }
       });
     } else {
@@ -269,6 +275,7 @@ const AnswerRiddlePage = () => {
           storyId={storyId}
           nextPanelIndex={currentPanelIndex + 1}
           navigate={navigate}
+          riddleId={riddleId}
         />
       )}
 

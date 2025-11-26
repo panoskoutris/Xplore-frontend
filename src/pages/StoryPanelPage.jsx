@@ -1,50 +1,46 @@
 /**
  * StoryPanelPage Component (M-8)
  * View story panels and solve riddles
+ * Maintains session-level riddle locking state that persists across panel navigation
  */
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, useApi, useStory, useNotification } from '../hooks';
+import { useStorySession } from '../context/StorySessionContext';
 import { panelApi, answerApi, hintApi, riddleApi } from '../api';
-import { Button, Card, Input, Modal, Loader } from '../components';
+import { Button, Card, Modal, Loader } from '../components';
 import './StoryPanelPage.css';
 
 const StoryPanelPage = () => {
   const { storyId } = useParams();
   const { user } = useAuth();
-  const { currentStory, currentPanel, goToPanel, incrementAttempts } = useStory();
+  const { currentStory, goToPanel, incrementAttempts } = useStory();
   const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
   const hasRestoredState = useRef(false);
+  
+  // Get session-level riddle locking state from context
+  const { solvedRiddles, failedRiddles, initializeSession } = useStorySession();
 
+  // Panels and riddles data
   const [panels, setPanels] = useState([]);
   const [riddles, setRiddles] = useState([]);
   const [currentPanelIndex, setCurrentPanelIndex] = useState(0);
+  const [storyTitle, setStoryTitle] = useState('');
+  
+  // UI state
   const [answer, setAnswer] = useState('');
   const [showHintModal, setShowHintModal] = useState(false);
   const [currentHint, setCurrentHint] = useState(null);
-  const [storyTitle, setStoryTitle] = useState('');
   const [expandedRiddleId, setExpandedRiddleId] = useState(null);
-  const [failedRiddles, setFailedRiddles] = useState(new Set()); // Track failed riddles
-  const [solvedRiddles, setSolvedRiddles] = useState(new Set()); // Track solved riddles
-
-  // Load failed riddles from localStorage on component mount
-  // Clear on fresh load - users get a fresh start each time they visit the story
-  useEffect(() => {
-    // Clear failed riddles when story page first loads
-    localStorage.removeItem(`failedRiddles_${storyId}`);
-    setFailedRiddles(new Set());
-    
-    // Clear solved riddles when story page first loads - fresh start on each visit
-    localStorage.removeItem(`solvedRiddles_${storyId}`);
-    setSolvedRiddles(new Set());
-  }, [storyId]);
 
   const { loading, execute } = useApi();
 
+  // Initialize session when story changes
   useEffect(() => {
+    initializeSession(storyId);
     loadPanels();
     loadRiddles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,36 +49,14 @@ const StoryPanelPage = () => {
   // Restore panel index from location state if returning from answer page (only once)
   useEffect(() => {
     if (!hasRestoredState.current && location.state?.currentPanelIndex !== undefined && panels.length > 0) {
-      const index = location.state.currentPanelIndex;
+      const index = Math.max(0, Math.min(location.state.currentPanelIndex, panels.length - 1));
       setCurrentPanelIndex(index);
       if (panels[index]) {
         goToPanel(panels[index]);
       }
       hasRestoredState.current = true;
     }
-    
-    // Mark riddle as failed if user gave up after exhausting attempts (this can happen multiple times)
-    if (location.state?.failedRiddleId) {
-      setFailedRiddles(prev => {
-        const updated = new Set([...prev, location.state.failedRiddleId]);
-        // Persist to localStorage
-        localStorage.setItem(`failedRiddles_${storyId}`, JSON.stringify([...updated]));
-        return updated;
-      });
-    }
-    
-    // Mark riddle as solved if user answered correctly
-    if (location.state?.solvedRiddleId) {
-      setSolvedRiddles(prev => {
-        const updated = new Set([...prev, location.state.solvedRiddleId]);
-        // Persist to localStorage
-        localStorage.setItem(`solvedRiddles_${storyId}`, JSON.stringify([...updated]));
-        return updated;
-      });
-      // Clear the state so it doesn't keep re-running
-      navigate(location.pathname, { replace: true, state: {} });
-    }
-  }, [location.state?.failedRiddleId, location.state?.solvedRiddleId, location.pathname, panels, goToPanel, navigate, storyId]);
+  }, [location.state?.currentPanelIndex, panels, goToPanel]);
 
   const loadPanels = async () => {
     try {
@@ -105,6 +79,27 @@ const StoryPanelPage = () => {
     } catch (error) {
       console.error('Failed to load riddles:', error);
     }
+  };
+
+  // Navigate to answer page
+  const goToAnswerPage = (riddle) => {
+    if (solvedRiddles.has(String(riddle.id))) {
+      showError('You already solved this riddle! Keep doing amazing! 🎉');
+      return;
+    }
+    if (failedRiddles.has(String(riddle.id))) {
+      showError('You have exhausted all attempts for this riddle.');
+      return;
+    }
+    
+    navigate(`/riddle/${riddle.id}/answer`, { 
+      state: { 
+        riddle: riddle, 
+        storyId: storyId,
+        currentPanelIndex: currentPanelIndex,
+        returnPath: `/story/${storyId}/panel`
+      }
+    });
   };
 
   // Randomly assign riddles to panels
@@ -251,20 +246,7 @@ const StoryPanelPage = () => {
                             variant="primary" 
                             onClick={(e) => {
                               e.stopPropagation();
-                              // Check if riddle is already solved
-                              if (solvedRiddles.has(String(riddle.id))) {
-                                showError('You already solved this riddle! Keep doing amazing! 🎉');
-                                return;
-                              }
-                              navigate(`/riddle/${riddle.id}/answer`, { 
-                                state: { 
-                                  riddle: riddle, 
-                                  storyId: storyId,
-                                  currentPanelIndex: currentPanelIndex,
-                                  returnPath: `/story/${storyId}/panel`,
-                                  solvedRiddles: Array.from(solvedRiddles)
-                                }
-                              });
+                              goToAnswerPage(riddle);
                             }}
                             disabled={failedRiddles.has(String(riddle.id)) || solvedRiddles.has(String(riddle.id))}
                             title={
