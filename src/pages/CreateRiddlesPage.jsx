@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useNotification } from '../hooks';
+import { useNotification, useAuth } from '../hooks';
 import { Button, Input, Card } from '../components';
 import { riddleApi } from '../api';
 import './CreateRiddlesPage.css';
@@ -13,18 +13,21 @@ import './CreateRiddlesPage.css';
 const CreateRiddlesPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const storyId = location.state?.storyId;
   const { showSuccess, showError } = useNotification();
+  const { user } = useAuth();
+  const storyId = location.state?.storyId;
+  const story = location.state?.story;
+  const currentRiddleNumber = location.state?.currentRiddleNumber || 1;
+  const totalRiddles = story?.riddles?.length || 1;
+  const createdRiddles = location.state?.createdRiddles || [];
 
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    answer: '',
-    hint: '',
-    difficulty: 'medium',
-    category: '',
-    image: ''
+    riddleContent: '',
+    correctAnswer: '',
+    hints: [''],
+    riddleType: 'custom',
+    difficulty: 'medium'
   });
   const [errors, setErrors] = useState({});
 
@@ -34,20 +37,17 @@ const CreateRiddlesPage = () => {
   const validate = () => {
     const newErrors = {};
 
-    if (!formData.title.trim()) {
-      newErrors.title = 'Title is required';
+    if (!formData.riddleContent.trim()) {
+      newErrors.riddleContent = 'Riddle content is required';
     }
 
-    if (!formData.description.trim()) {
-      newErrors.description = 'Riddle description is required';
+    if (!formData.correctAnswer.trim()) {
+      newErrors.correctAnswer = 'Correct answer is required';
     }
 
-    if (!formData.answer.trim()) {
-      newErrors.answer = 'Answer is required';
-    }
-
-    if (!formData.hint.trim()) {
-      newErrors.hint = 'Hint is required';
+    const validHints = formData.hints.filter(h => h.trim());
+    if (validHints.length === 0) {
+      newErrors.hints = 'At least one hint is required';
     }
 
     setErrors(newErrors);
@@ -78,16 +78,42 @@ const CreateRiddlesPage = () => {
     setLoading(true);
 
     try {
-      await riddleApi.createRiddle(formData);
+      const riddleData = {
+        riddle_type: formData.riddleType,
+        riddle_content: formData.riddleContent,
+        correct_answer: formData.correctAnswer,
+        hints: formData.hints.filter(h => h.trim()),
+        difficulty: formData.difficulty,
+        answered: false
+      };
 
-      showSuccess('Riddle created successfully!');
-      setTimeout(() => {
-        if (storyId) {
+      await riddleApi.createCustomRiddle(user.id, storyId, riddleData);
+
+      const updatedCreatedRiddles = [...createdRiddles, riddleData];
+      
+      showSuccess(`Riddle ${currentRiddleNumber} of ${totalRiddles} created successfully!`);
+
+      // Check if there are more riddles to create
+      if (currentRiddleNumber < totalRiddles) {
+        // Go to next riddle creation
+        setTimeout(() => {
+          navigate('/gamemaster/create-riddle', {
+            state: {
+              storyId,
+              story,
+              currentRiddleNumber: currentRiddleNumber + 1,
+              totalRiddles,
+              createdRiddles: updatedCreatedRiddles
+            }
+          });
+        }, 500);
+      } else {
+        // All riddles created, go to story preview
+        showSuccess('All riddles created! Redirecting to story preview...');
+        setTimeout(() => {
           navigate(`/story/${storyId}`);
-        } else {
-          navigate('/stories');
-        }
-      }, 500);
+        }, 1000);
+      }
     } catch (error) {
       showError(error.message || 'Failed to create riddle');
     } finally {
@@ -106,6 +132,11 @@ const CreateRiddlesPage = () => {
           ← Back
         </Button>
         <h1>Create a New Riddle</h1>
+        {totalRiddles > 1 && (
+          <p className="create-riddles-progress">
+            Creating Riddle {currentRiddleNumber} of {totalRiddles}
+          </p>
+        )}
         <p className="create-riddles-subtitle">
           Design an engaging riddle for your story
         </p>
@@ -117,119 +148,99 @@ const CreateRiddlesPage = () => {
             <div className="form-section">
               <h2 className="form-section-title">Riddle Details</h2>
 
-              <Input
-                label="Riddle Title"
-                name="title"
-                type="text"
-                placeholder="Enter an engaging title for your riddle"
-                value={formData.title}
-                onChange={handleInputChange}
-                error={errors.title}
-                required
-              />
-
               <div className="form-group">
-                <label htmlFor="description" className="form-label">
-                  Riddle Description *
+                <label htmlFor="riddleContent" className="form-label">
+                  Riddle Content *
                 </label>
                 <textarea
-                  id="description"
-                  name="description"
+                  id="riddleContent"
+                  name="riddleContent"
                   className="form-textarea"
                   placeholder="Write your riddle here. Be creative and engaging!"
-                  value={formData.description}
+                  value={formData.riddleContent}
                   onChange={handleInputChange}
                   rows="6"
                   required
                 />
-                {errors.description && (
-                  <span className="form-error">{errors.description}</span>
+                {errors.riddleContent && (
+                  <span className="form-error">{errors.riddleContent}</span>
                 )}
               </div>
 
               <Input
                 label="Correct Answer"
-                name="answer"
+                name="correctAnswer"
                 type="text"
                 placeholder="What is the answer to this riddle?"
-                value={formData.answer}
+                value={formData.correctAnswer}
                 onChange={handleInputChange}
-                error={errors.answer}
+                error={errors.correctAnswer}
                 required
               />
 
               <div className="form-group">
-                <label htmlFor="hint" className="form-label">
-                  Hint for Solver *
+                <label className="form-label">
+                  Hints (Optional)
                 </label>
-                <textarea
-                  id="hint"
-                  name="hint"
-                  className="form-textarea"
-                  placeholder="Provide a helpful hint to guide solvers"
-                  value={formData.hint}
-                  onChange={handleInputChange}
-                  rows="3"
-                  required
-                />
-                {errors.hint && (
-                  <span className="form-error">{errors.hint}</span>
-                )}
+                {formData.hints.map((hint, index) => (
+                  <div key={index} className="hint-input-group">
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder={`Hint ${index + 1}`}
+                      value={hint}
+                      onChange={(e) => {
+                        const newHints = [...formData.hints];
+                        newHints[index] = e.target.value;
+                        setFormData({ ...formData, hints: newHints });
+                      }}
+                    />
+                    {formData.hints.length > 1 && (
+                      <button
+                        type="button"
+                        className="hint-remove-btn"
+                        onClick={() => {
+                          const newHints = formData.hints.filter((_, i) => i !== index);
+                          setFormData({ ...formData, hints: newHints });
+                        }}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="small"
+                  onClick={() => setFormData({ ...formData, hints: [...formData.hints, ''] })}
+                >
+                  + Add Hint
+                </Button>
               </div>
             </div>
 
             <div className="form-section">
               <h2 className="form-section-title">Additional Settings</h2>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="difficulty" className="form-label">
-                    Difficulty Level
-                  </label>
-                  <select
-                    id="difficulty"
-                    name="difficulty"
-                    className="form-select"
-                    value={formData.difficulty}
-                    onChange={handleInputChange}
-                  >
-                    {difficulties.map(d => (
-                      <option key={d} value={d.toLowerCase()}>
-                        {d}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="category" className="form-label">
-                    Category
-                  </label>
-                  <select
-                    id="category"
-                    name="category"
-                    className="form-select"
-                    value={formData.category}
-                    onChange={handleInputChange}
-                  >
-                    <option value="">Select a category</option>
-                    {categories.map(c => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div className="form-group">
+                <label htmlFor="difficulty" className="form-label">
+                  Difficulty Level
+                </label>
+                <select
+                  id="difficulty"
+                  name="difficulty"
+                  className="form-select"
+                  value={formData.difficulty}
+                  onChange={handleInputChange}
+                >
+                  {difficulties.map(d => (
+                    <option key={d} value={d.toLowerCase()}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
               </div>
-
-              <Input
-                label="Image URL (Optional)"
-                name="image"
-                type="url"
-                placeholder="https://example.com/image.jpg"
-                value={formData.image}
-                onChange={handleInputChange}
-              />
             </div>
 
             <div className="form-actions">
@@ -240,7 +251,7 @@ const CreateRiddlesPage = () => {
                 fullWidth
                 loading={loading}
               >
-                {loading ? 'Creating Riddle...' : 'Create Riddle'}
+                {loading ? 'Creating Riddle...' : (currentRiddleNumber < totalRiddles ? `Create Riddle ${currentRiddleNumber}/${totalRiddles}` : 'Create Final Riddle')}
               </Button>
 
               <Button
