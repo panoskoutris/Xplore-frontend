@@ -101,7 +101,18 @@ const StoryPanelPage = () => {
   const loadRiddles = async () => {
     try {
       const data = await execute(() => riddleApi.getStoryRiddles(user.id, storyId));
-      setRiddles(data || []);
+      
+      // Filter to show only custom riddles if any exist
+      // This ensures custom riddles take priority over default ones
+      const customRiddles = (data || []).filter(r => r.riddle_type === 'custom');
+      
+      if (customRiddles.length > 0) {
+        // Show only custom riddles
+        setRiddles(customRiddles);
+      } else {
+        // No custom riddles, show default riddles
+        setRiddles(data || []);
+      }
     } catch (error) {
       console.error('Failed to load riddles:', error);
     }
