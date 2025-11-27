@@ -62,13 +62,6 @@ const StorySelectionPage = () => {
       <div className="page-header">
         <h1>Choose Your Story</h1>
         <p>Select a story to begin your learning adventure</p>
-        {isGamemaster() && (
-          <div className="riddle-button-header">
-            <Button variant="primary" onClick={() => navigate('/gamemaster/riddles')}>
-              + Riddle Options
-            </Button>
-          </div>
-        )}
       </div>
 
       <div className="stories-grid">

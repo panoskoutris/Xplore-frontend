@@ -243,6 +243,90 @@
   }
 }
 
+/* Grade Section Styles */
+.grade-section {
+  margin: 2rem 0 1.5rem 0;
+  animation: slideInFromBottom 0.8s ease-out 0.8s both;
+}
+
+.grade-card {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.grade-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120px;
+}
+
+.grade-letter {
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.grade-percentage {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.grade-details {
+  flex: 1;
+}
+
+.grade-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 1rem 0;
+}
+
+.grade-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.stat:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  font-weight: 500;
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.stat-value {
+  font-weight: 700;
+  color: #333;
+  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  min-width: 80px;
+  text-align: center;
+}
+
 .completion-subtitle {
   font-size: 0.95rem;
   color: #777;
@@ -306,6 +390,19 @@
   .completion-decoration .star:nth-child(2) {
     font-size: 3rem;
   }
+
+  .grade-card {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .grade-letter {
+    font-size: 3rem;
+  }
+
+  .grade-percentage {
+    font-size: 1.5rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -348,5 +445,29 @@
 
   .completion-decoration .star:nth-child(2) {
     font-size: 2.5rem;
+  }
+
+  .grade-card {
+    padding: 1.5rem;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .grade-letter {
+    font-size: 2.5rem;
+  }
+
+  .grade-percentage {
+    font-size: 1.25rem;
+  }
+
+  .grade-title {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .stat-label,
+  .stat-value {
+    font-size: 0.9rem;
   }
 }
