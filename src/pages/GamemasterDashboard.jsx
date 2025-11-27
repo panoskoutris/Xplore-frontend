@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, useApi, useNotification } from '../hooks';
-import { riddleApi, invitationApi, storyApi } from '../api';
+import { riddleApi, invitationApi, storyApi, accountApi } from '../api';
 import { Button, Card, Modal, Input, Loader } from '../components';
 import './GamemasterDashboard.css';
 
@@ -27,6 +27,7 @@ const GamemasterDashboard = () => {
     correct_answer: '',
     hints: ['']
   });
+  const [solverUsername, setSolverUsername] = useState('');
 
   useEffect(() => {
     loadData();
@@ -68,8 +69,22 @@ const GamemasterDashboard = () => {
     }
   };
 
-  const handleSendInvitation = async (solverId) => {
+  const handleSendInvitation = async (username) => {
+    if (!username || !username.trim()) {
+      showError('Please enter a solver username');
+      return;
+    }
+
     try {
+      // Lookup solver by username
+      const account = await execute(() => accountApi.searchAccountByUsername(username.trim()));
+      const solverId = account?.id || account?._id || account?.accountId;
+
+      if (!solverId) {
+        showError('Solver not found');
+        return;
+      }
+
       await execute(() =>
         invitationApi.createInvitation(user.id, {
           to: solverId,
@@ -81,8 +96,9 @@ const GamemasterDashboard = () => {
 
       showSuccess('Invitation sent!');
       setShowInviteModal(false);
+      setSolverUsername('');
     } catch (error) {
-      showError('Failed to send invitation');
+      showError(error.message || 'Failed to send invitation');
     }
   };
 
@@ -259,14 +275,20 @@ const GamemasterDashboard = () => {
             <Button variant="ghost" onClick={() => setShowInviteModal(false)}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => handleSendInvitation(3)}>
+            <Button variant="primary" onClick={() => handleSendInvitation(solverUsername)}>
               Send
             </Button>
           </>
         }
       >
         <p>Invite a solver to join your story!</p>
-        <Input label="Solver ID" name="solver_id" type="number" placeholder="Enter solver ID..." />
+        <Input
+          label="Solver Username"
+          name="solver_username"
+          placeholder="Enter solver username..."
+          value={solverUsername}
+          onChange={(e) => setSolverUsername(e.target.value)}
+        />
       </Modal>
 
       {/* View Riddle Detail Modal */}

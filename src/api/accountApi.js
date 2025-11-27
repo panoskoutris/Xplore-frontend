@@ -39,10 +39,22 @@ export const getAccount = async (accountId) => {
   );
 };
 
+/**
+ * Search account by username
+ * @param {string} username
+ * @returns {Promise<Object>} account object
+ */
+export const searchAccountByUsername = async (username) => {
+  return handleApiResponse(
+    apiClient.get(`/account/search?username=${encodeURIComponent(username)}`)
+  );
+};
+
 const accountApi = {
   updateAccountRole,
   deleteAccount,
   getAccount
+  ,searchAccountByUsername
 };
 
 export default accountApi;
