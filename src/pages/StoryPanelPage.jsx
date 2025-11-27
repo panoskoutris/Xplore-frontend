@@ -75,7 +75,18 @@ const StoryPanelPage = () => {
   const loadRiddles = async () => {
     try {
       const data = await execute(() => riddleApi.getStoryRiddles(user.id, storyId));
-      setRiddles(data || []);
+      
+      // Filter to show only custom riddles if any exist
+      // This ensures custom riddles take priority over default ones
+      const customRiddles = (data || []).filter(r => r.riddle_type === 'custom');
+      
+      if (customRiddles.length > 0) {
+        // Show only custom riddles
+        setRiddles(customRiddles);
+      } else {
+        // No custom riddles, show default riddles
+        setRiddles(data || []);
+      }
     } catch (error) {
       console.error('Failed to load riddles:', error);
     }
@@ -106,13 +117,15 @@ const StoryPanelPage = () => {
   const getPanelRiddles = (panelIndex) => {
     if (!riddles.length || !panels.length) return [];
     
-    // Distribute riddles evenly across panels - each riddle appears in only one panel
-    const riddlesPerPanel = Math.ceil(riddles.length / panels.length);
-    const startIdx = panelIndex * riddlesPerPanel;
-    const endIdx = Math.min(startIdx + riddlesPerPanel, riddles.length);
+    // Only assign one riddle per panel, and only to the first N panels
+    // where N is the number of riddles available
+    if (panelIndex < riddles.length) {
+      // This panel gets exactly one riddle
+      return [riddles[panelIndex]];
+    }
     
-    const result = riddles.slice(startIdx, endIdx);
-    return result;
+    // This panel has no riddles (story-only panel)
+    return [];
   };
 
   const handleSubmitAnswer = async (riddleId, riddleAnswer) => {
@@ -199,46 +212,47 @@ const StoryPanelPage = () => {
       {panel && (
         <Card className="story-panel">
           <h2>{panel.title || `Panel ${panel.order}`}</h2>
-          <div className="panel-content">
-            <p>{panel.content}</p>
-          </div>
+          <div className="panel-with-riddle">
+            <div className="panel-content">
+              {/* Panel Image Area - Always visible */}
+              <div className="panel-image">
+                {panel.image_url ? (
+                  <img src={panel.image_url} alt={panel.title || `Panel ${panel.order}`} />
+                ) : (
+                  <div className="panel-image-placeholder">
+                    <div className="placeholder-icon">🖼️</div>
+                    <span className="placeholder-text">Panel Image Area</span>
+                    <span className="placeholder-subtext">Image will appear here when available</span>
+                  </div>
+                )}
+              </div>
+              
+              {/* Panel Text Content */}
+              <div className="panel-text-content">
+                <p>{panel.content}</p>
+              </div>
+            </div>
 
-          {/* Riddles Section */}
-          {panelRiddles.length > 0 && (
-            <div className="riddles-section">
-              <h3 className="riddles-title">🧩 Riddles for this Panel</h3>
-              <div className="riddles-list">
-                {panelRiddles.map((riddle, index) => (
-                  <div key={`${riddle.id}-${index}`} className="riddle-card">
-                    <div 
-                      className="riddle-header"
-                      onClick={() => setExpandedRiddleId(
-                        expandedRiddleId === riddle.id ? null : riddle.id
-                      )}
-                    >
-                      <div className="riddle-preview">
-                        <span className="riddle-icon">🎯</span>
-                        <span className="riddle-type">{riddle.riddle_type}</span>
-                        <p className="riddle-snippet">
-                          {riddle.riddle_content?.substring(0, 50)}
-                          {riddle.riddle_content?.length > 50 ? '...' : ''}
-                        </p>
+            {/* Riddles Section */}
+            {panelRiddles.length > 0 && (
+              <div className="riddles-section">
+              {panelRiddles.map((riddle, index) => (
+                <div key={`${riddle.id}-${index}`} className="riddle-card-compact">
+                  <div className="riddle-header-compact">
+                    <div className="riddle-info">
+                      <span className="riddle-icon-compact">🎯</span>
+                      <div className="riddle-meta-compact">
+                        <span className="riddle-badge">{riddle.riddle_type}</span>
+                        <h4 className="riddle-id">Riddle #{riddle.id}</h4>
                       </div>
-                      <span className="expand-icon">
-                        {expandedRiddleId === riddle.id ? '▼' : '▶'}
-                      </span>
                     </div>
-
-                    {expandedRiddleId === riddle.id && (
-                      <div className="riddle-expanded">
-                        <div className="riddle-full-content">
-                          <p>{riddle.riddle_content}</p>
-                        </div>
-                        
-                        {riddle.image_url && (
-                          <div className="riddle-image">
-                            <img src={riddle.image_url} alt="Riddle" />
-                          </div>
+                    {(solvedRiddles.has(String(riddle.id)) || failedRiddles.has(String(riddle.id))) && (
+                      <div className="riddle-status-compact">
+                        {solvedRiddles.has(String(riddle.id)) && (
+                          <span className="status-solved">✓ Solved</span>
+                        )}
+                        {failedRiddles.has(String(riddle.id)) && (
+                          <span className="status-failed">✕ Failed</span>
                         )}
 
                         <div className="riddle-answer-section">
@@ -269,16 +283,59 @@ const StoryPanelPage = () => {
                       </div>
                     )}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                  
+                  <div className="riddle-content-compact">
+                    <p>{riddle.riddle_content}</p>
+                  </div>
+                  
+                  {riddle.image_url && (
+                    <div className="riddle-image-compact">
+                      <img src={riddle.image_url} alt="Riddle" />
+                    </div>
+                  )}
 
-          {panelRiddles.length === 0 && (
-            <div className="no-riddles">
-              <p>📖 No riddles for this panel. Continue reading!</p>
-            </div>
-          )}
+                  <div className="riddle-action-compact">
+                    <Button 
+                      variant="primary" 
+                      onClick={() => {
+                        if (solvedRiddles.has(String(riddle.id))) {
+                          showError('You already solved this riddle! Keep doing amazing! 🎉');
+                          return;
+                        }
+                        navigate(`/riddle/${riddle.id}/answer`, { 
+                          state: { 
+                            riddle: riddle, 
+                            storyId: storyId,
+                            currentPanelIndex: currentPanelIndex,
+                            returnPath: `/story/${storyId}/panel`,
+                            solvedRiddles: Array.from(solvedRiddles)
+                          }
+                        });
+                      }}
+                      disabled={failedRiddles.has(String(riddle.id)) || solvedRiddles.has(String(riddle.id))}
+                      className="solve-riddle-btn"
+                    >
+                      {failedRiddles.has(String(riddle.id)) 
+                        ? 'No More Attempts' 
+                        : solvedRiddles.has(String(riddle.id))
+                        ? 'Already Solved'
+                        : 'Solve This Riddle'}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+              </div>
+            )}
+            
+            {panelRiddles.length === 0 && (
+              <div className="riddles-section">
+                <div className="no-riddles-card">
+                  <div className="no-riddles-icon">📖</div>
+                  <p>This panel is part of the narrative. Enjoy the story and continue to the next panel!</p>
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="panel-navigation">
             <Button

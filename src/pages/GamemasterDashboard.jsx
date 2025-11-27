@@ -20,6 +20,8 @@ const GamemasterDashboard = () => {
   const [riddles, setRiddles] = useState([]);
   const [showRiddleModal, setShowRiddleModal] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [selectedRiddle, setSelectedRiddle] = useState(null);
+  const [showRiddleDetailModal, setShowRiddleDetailModal] = useState(false);
   const [newRiddle, setNewRiddle] = useState({
     riddle_content: '',
     correct_answer: '',
@@ -37,7 +39,9 @@ const GamemasterDashboard = () => {
         execute(() => riddleApi.getAllRiddles(user.id))
       ]);
       setStories(storiesData || []);
-      setRiddles(riddlesData || []);
+      // Filter to only show custom riddles created by the gamemaster
+      const customRiddles = (riddlesData || []).filter(r => r.riddle_type === 'custom');
+      setRiddles(customRiddles);
     } catch (error) {
       console.error('Failed to load data:', error);
     }
@@ -178,10 +182,20 @@ const GamemasterDashboard = () => {
             <div className="cards-grid riddles-grid">
               {riddles.length > 0 ? (
                 riddles.map((riddle, index) => (
-                  <Card key={index} hoverable>
+                  <Card 
+                    key={riddle.id || index} 
+                    hoverable 
+                    clickable
+                    onClick={() => {
+                      setSelectedRiddle(riddle);
+                      setShowRiddleDetailModal(true);
+                    }}
+                  >
                     <div className="riddle-card-content">
                       <h3>Riddle {index + 1}</h3>
-                      <span className="riddle-type">{riddle.riddle_type}</span>
+                      <p className="riddle-preview">
+                        {riddle.riddle_content?.substring(0, 60)}{riddle.riddle_content?.length > 60 ? '...' : ''}
+                      </p>
                     </div>
                   </Card>
                 ))
@@ -253,6 +267,52 @@ const GamemasterDashboard = () => {
       >
         <p>Invite a solver to join your story!</p>
         <Input label="Solver ID" name="solver_id" type="number" placeholder="Enter solver ID..." />
+      </Modal>
+
+      {/* View Riddle Detail Modal */}
+      <Modal
+        isOpen={showRiddleDetailModal}
+        onClose={() => {
+          setShowRiddleDetailModal(false);
+          setSelectedRiddle(null);
+        }}
+        title="Riddle Details"
+      >
+        {selectedRiddle && (
+          <div className="riddle-detail-content">
+            <div className="riddle-detail-section">
+              <h3>Riddle Content</h3>
+              <p className="riddle-content">{selectedRiddle.riddle_content}</p>
+            </div>
+            
+            <div className="riddle-detail-section">
+              <h3>Correct Answer</h3>
+              <p className="riddle-answer">{selectedRiddle.correct_answer}</p>
+            </div>
+            
+            {selectedRiddle.hints && selectedRiddle.hints.length > 0 && selectedRiddle.hints.some(h => h.trim()) && (
+              <div className="riddle-detail-section">
+                <h3>Hints</h3>
+                <ul className="riddle-hints-list">
+                  {selectedRiddle.hints.filter(h => h.trim()).map((hint, index) => (
+                    <li key={index}>{hint}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            
+            <Button
+              variant="primary"
+              fullWidth
+              onClick={() => {
+                setShowRiddleDetailModal(false);
+                setSelectedRiddle(null);
+              }}
+            >
+              Close
+            </Button>
+          </div>
+        )}
       </Modal>
     </div>
   );

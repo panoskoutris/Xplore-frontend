@@ -98,7 +98,22 @@
   display: flex;
   justify-content: center;
   gap: var(--spacing-lg);
-  color: white;
+  margin-top: var(--spacing-xl);
+}
+
+.riddle-options-footer .btn-ghost {
+  background-color: white;
+  color: #333;
+  border: 2px solid white;
+  font-weight: 600;
+  padding: var(--spacing-md) var(--spacing-xl);
+  transition: all 0.3s ease;
+}
+
+.riddle-options-footer .btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.9);
+  transform: translateX(-4px);
+  box-shadow: var(--shadow-md);
 }
 
 /* Responsive Design */

@@ -14,6 +14,7 @@ const RiddleOptionsPage = () => {
   const [selectedOption, setSelectedOption] = useState(null);
 
   const storyId = location.state?.storyId;
+  const story = location.state?.story;
 
   const options = [
     {
@@ -31,7 +32,15 @@ const RiddleOptionsPage = () => {
       description: 'Create your own unique riddle tailored to your story',
       icon: '✏️',
       action: () => {
-        navigate('/gamemaster/create-riddle', { state: { storyId } });
+        navigate('/gamemaster/create-riddle', { 
+          state: { 
+            storyId, 
+            story,
+            currentRiddleNumber: 1,
+            totalRiddles: story?.riddles?.length || 1,
+            createdRiddles: []
+          } 
+        });
       }
     }, 
     {
