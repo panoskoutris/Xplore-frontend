@@ -160,27 +160,33 @@ const CreateRiddlesPage = () => {
                   value={formData.riddleContent}
                   onChange={handleInputChange}
                   rows="6"
-                  required
                 />
                 {errors.riddleContent && (
                   <span className="form-error">{errors.riddleContent}</span>
                 )}
               </div>
 
-              <Input
-                label="Correct Answer"
-                name="correctAnswer"
-                type="text"
-                placeholder="What is the answer to this riddle?"
-                value={formData.correctAnswer}
-                onChange={handleInputChange}
-                error={errors.correctAnswer}
-                required
-              />
+              <div className="form-group">
+                <label htmlFor="correctAnswer" className="form-label">
+                  Correct Answer *
+                </label>
+                <input
+                  id="correctAnswer"
+                  name="correctAnswer"
+                  type="text"
+                  className="form-input"
+                  placeholder="What is the answer to this riddle?"
+                  value={formData.correctAnswer}
+                  onChange={handleInputChange}
+                />
+                {errors.correctAnswer && (
+                  <span className="form-error">{errors.correctAnswer}</span>
+                )}
+              </div>
 
               <div className="form-group">
                 <label className="form-label">
-                  Hints (Optional)
+                  Hints *
                 </label>
                 {formData.hints.map((hint, index) => (
                   <div key={index} className="hint-input-group">
@@ -193,6 +199,10 @@ const CreateRiddlesPage = () => {
                         const newHints = [...formData.hints];
                         newHints[index] = e.target.value;
                         setFormData({ ...formData, hints: newHints });
+                        // Clear hints error when typing
+                        if (errors.hints) {
+                          setErrors(prev => ({ ...prev, hints: '' }));
+                        }
                       }}
                     />
                     {formData.hints.length > 1 && (
@@ -209,6 +219,9 @@ const CreateRiddlesPage = () => {
                     )}
                   </div>
                 ))}
+                {errors.hints && (
+                  <span className="form-error">{errors.hints}</span>
+                )}
                 <Button
                   type="button"
                   variant="ghost"

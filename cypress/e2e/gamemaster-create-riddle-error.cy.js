@@ -192,8 +192,8 @@ describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', ()
     cy.log('Step 5: Submit with at least one valid hint');
     cy.get('button[type="submit"]').click();
 
-    // Error should be gone
-    cy.get('.form-error').should('not.contain', 'At least one hint is required');
+    // Error should be gone - check that the specific hints error message doesn't exist
+    cy.contains('.form-error', 'At least one hint is required').should('not.exist');
   });
 
   it('should show all form fields and controls correctly', () => {
@@ -204,7 +204,7 @@ describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', ()
     cy.get('.create-riddles-subtitle').should('be.visible');
 
     // Check riddle content textarea
-    cy.get('textarea[name="riddleContent"]').should('be.visible').should('have.attr', 'required');
+    cy.get('textarea[name="riddleContent"]').should('be.visible');
 
     // Check correct answer input
     cy.get('input[name="correctAnswer"]').should('be.visible');
