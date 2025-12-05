@@ -38,13 +38,17 @@ const StoryPanelPage = () => {
 
   const { loading, execute } = useApi();
 
-  // Initialize session when story changes
+  // Initialize session when story changes - but only load data if user exists
   useEffect(() => {
+    if (!user) {
+      return; // Wait for auth to initialize
+    }
+    
     initializeSession(storyId);
     loadPanels();
     loadRiddles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storyId]);
+  }, [storyId, user]);
 
   // Restore panel index from location state if returning from answer page (only once)
   useEffect(() => {
