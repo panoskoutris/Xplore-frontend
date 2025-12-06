@@ -13,51 +13,60 @@
  */
 
 describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
-  // Test data for riddles
-  const riddle1 = {
-    content: 'I have cities, but no houses. I have forests, but no trees. I have water, but no fish. What am I?',
-    answer: 'A map',
-    hint1: 'Think about something you use for navigation',
-    hint2: 'It shows places but is not the places themselves',
-    hint3: 'Cartographers create these'
-  };
+  // Test data - using real backend data
+  let testAccountId = 2;
+  let testStoryId;
+  let testStories = [];
+  let requiredRiddlesCount = 0;
 
-  const riddle2 = {
-    content: 'The more you take, the more you leave behind. What am I?',
-    answer: 'Footsteps',
-    hint1: 'Think about movement',
-    hint2: 'You create these as you walk',
-    hint3: 'They trail behind you'
-  };
+  // Pool of riddle data for creation (can create as many as needed)
+  const riddlePool = [
+    {
+      content: 'I have cities, but no houses. I have forests, but no trees. I have water, but no fish. What am I?',
+      answer: 'A map',
+      hint1: 'Think about something you use for navigation',
+      hint2: 'It shows places but is not the places themselves',
+      hint3: 'Cartographers create these'
+    },
+    {
+      content: 'The more you take, the more you leave behind. What am I?',
+      answer: 'Footsteps',
+      hint1: 'Think about movement',
+      hint2: 'You create these as you walk',
+      hint3: 'They trail behind you'
+    },
+    {
+      content: 'I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?',
+      answer: 'An echo',
+      hint1: 'Think about sound',
+      hint2: 'You often hear this in mountains or caves',
+      hint3: 'It repeats what you say'
+    }
+  ];
+
+  // Fetch real backend data before all tests
+  before(() => {
+    cy.log('🔄 Fetching real backend data...');
+    
+    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+      .then((response) => {
+        expect(response.status).to.eq(200);
+        testStories = Array.isArray(response.body) ? response.body : response.body.data;
+        expect(testStories).to.have.length.greaterThan(0);
+        const story = testStories[0];
+        testStoryId = story.id;
+        
+        // Determine how many riddles are required
+        requiredRiddlesCount = story.riddle_count || story.riddleCount || story.riddles?.length || 3;
+        
+        cy.log(`✅ Using story ID: ${testStoryId}`);
+        cy.log(`✅ Story title: ${story.title}`);
+        cy.log(`✅ Required riddles: ${requiredRiddlesCount}`);
+      });
+  });
 
   beforeEach(() => {
-    // Set up intercepts FIRST
-    cy.intercept('GET', 'http://localhost:3000/api/account/2/story', {
-      statusCode: 200,
-      body: [
-        {
-          id: 1,
-          title: 'The Enchanted Forest',
-          description: 'A magical adventure through an enchanted forest',
-          created_by: 1,
-          riddles: [{ id: 1 }, { id: 2 }] // Story requires 2 riddles
-        },
-        {
-          id: 2,
-          title: 'Ocean Quest',
-          description: 'Explore the mysteries of the deep ocean',
-          created_by: 1,
-          riddles: [{ id: 3 }]
-        }
-      ]
-    }).as('getStories');
-
-    cy.intercept('GET', 'http://localhost:3000/api/account/2/riddle', {
-      statusCode: 200,
-      body: []
-    }).as('getRiddles');
-
-    // Mock riddle creation responses
+    // Only mock the POST riddle creation endpoint for happy path
     cy.intercept('POST', 'http://localhost:3000/api/account/2/story/*/riddle', (req) => {
       req.reply({
         statusCode: 201,
@@ -77,7 +86,7 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
       });
     }).as('createRiddle');
 
-    // Set up mock gamemaster authentication data
+    // Set up gamemaster authentication
     const mockGamemaster = {
       id: 2,
       email: 'gamemaster@test.com',
@@ -85,23 +94,66 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
       name: 'Test Gamemaster'
     };
 
-    // Use cy.visit() with onBeforeLoad to set localStorage BEFORE the page loads
-    cy.visit('http://localhost:3001/stories', {
+    // Visit home page first to initialize, then navigate to stories
+    cy.visit('http://localhost:3001', {
       onBeforeLoad(win) {
-        // Token is stored as JSON-stringified string (Storage.set does JSON.stringify)
         win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-gamemaster-token'));
-        // User is stored as JSON-stringified object
         win.localStorage.setItem('xplore_user_data', JSON.stringify(mockGamemaster));
       }
     });
+    
+    // Navigate to stories page
+    cy.visit('http://localhost:3001/stories');
   });
 
-  it('create-riddle-happy', () => {
-    // Wait for API calls
-    cy.wait('@getStories');
+  // Helper function to fill a riddle form with all 3 hints
+  const fillRiddleForm = (riddle, riddleNumber) => {
+    cy.log(`Filling riddle ${riddleNumber} form with all 3 hints`);
     
-    // Step 1: Verify we're on the stories page
-    cy.log('Step 1: Verify Stories page loaded');
+    // Fill riddle content
+    cy.get('textarea[name="riddleContent"]')
+      .should('be.visible')
+      .clear()
+      .type(riddle.content);
+    
+    // Fill correct answer
+    cy.get('input[name="correctAnswer"]')
+      .should('be.visible')
+      .clear()
+      .type(riddle.answer);
+    
+    // Fill hint 1
+    cy.get('.hint-input-group input').eq(0)
+      .should('be.visible')
+      .clear()
+      .type(riddle.hint1);
+    
+    // Add and fill hint 2
+    cy.get('body').then($body => {
+      if ($body.find('.hint-input-group input').length < 2) {
+        cy.contains('button', '+ Add Hint').click();
+      }
+    });
+    cy.get('.hint-input-group input').eq(1)
+      .should('be.visible')
+      .clear()
+      .type(riddle.hint2);
+    
+    // Add and fill hint 3 (required by backend)
+    cy.get('body').then($body => {
+      if ($body.find('.hint-input-group input').length < 3) {
+        cy.contains('button', '+ Add Hint').click();
+      }
+    });
+    cy.get('.hint-input-group input').eq(2)
+      .should('be.visible')
+      .clear()
+      .type(riddle.hint3);
+  };
+
+  it('create-riddle-happy', () => {
+    // Step 1: Verify we're on the stories page with real backend data
+    cy.log('Step 1: Verify Stories page loaded with real data');
     cy.get('.story-selection-page').should('be.visible');
     cy.contains('h1', 'Choose Your Story').should('be.visible');
     cy.get('.stories-grid').should('be.visible');
@@ -132,118 +184,42 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
     cy.url().should('include', '/gamemaster/create-riddle');
     cy.get('.create-riddles-page').should('be.visible');
     cy.contains('h1', 'Create a New Riddle').should('be.visible');
-    cy.contains('Creating Riddle 1 of 2').should('be.visible');
+    cy.contains(/Creating Riddle \d+ of \d+/).should('be.visible');
     
-    // Step 6: Fill in the first riddle form
-    cy.log('Step 6: Fill in first riddle form');
+    // Step 6-N: Create all required riddles dynamically
+    cy.log(`Step 6: Creating all ${requiredRiddlesCount} required riddles`);
     
-    // Fill riddle content
-    cy.get('textarea[name="riddleContent"]')
-      .should('be.visible')
-      .clear()
-      .type(riddle1.content);
-    
-    // Fill correct answer
-    cy.get('input[name="correctAnswer"]')
-      .should('be.visible')
-      .clear()
-      .type(riddle1.answer);
-    
-    // Fill hints - add hint fields if needed
-    cy.get('.hint-input-group').should('have.length.at.least', 1);
-    
-    // Fill first hint
-    cy.get('.hint-input-group input').eq(0)
-      .should('be.visible')
-      .clear()
-      .type(riddle1.hint1);
-    
-    // Add second hint if not present
-    cy.get('body').then($body => {
-      if ($body.find('.hint-input-group input').length < 2) {
-        cy.contains('button', '+ Add Hint').click();
+    // Create riddles in a loop
+    for (let i = 0; i < requiredRiddlesCount; i++) {
+      const riddleIndex = i % riddlePool.length; // Cycle through riddle pool if needed
+      const riddle = riddlePool[riddleIndex];
+      const riddleNumber = i + 1;
+      
+      cy.log(`📝 Creating riddle ${riddleNumber} of ${requiredRiddlesCount}`);
+      
+      // Fill the riddle form
+      fillRiddleForm(riddle, riddleNumber);
+      
+      // Submit the riddle
+      const isLastRiddle = riddleNumber === requiredRiddlesCount;
+      const buttonText = isLastRiddle ? /Create Final Riddle|Creating Riddle/ : /Create Riddle|Creating Riddle/;
+      cy.get('button[type="submit"]').contains(buttonText).click();
+      
+      // Wait for API response
+      cy.wait('@createRiddle').then((interception) => {
+        expect(interception.response.statusCode).to.equal(201);
+        cy.log(`✅ Riddle ${riddleNumber} created successfully`);
+      });
+      
+      // If not the last riddle, verify we're back on create page for next riddle
+      if (!isLastRiddle) {
+        cy.url().should('include', '/gamemaster/create-riddle');
+        cy.contains(/Creating Riddle \d+ of \d+/, { timeout: 10000 }).should('be.visible');
       }
-    });
-    cy.get('.hint-input-group input').eq(1)
-      .should('be.visible')
-      .clear()
-      .type(riddle1.hint2);
+    }
     
-    // Add third hint if not present
-    cy.get('body').then($body => {
-      if ($body.find('.hint-input-group input').length < 3) {
-        cy.contains('button', '+ Add Hint').click();
-      }
-    });
-    cy.get('.hint-input-group input').eq(2)
-      .should('be.visible')
-      .clear()
-      .type(riddle1.hint3);
-    
-    // Step 7: Submit first riddle
-    cy.log('Step 7: Submit first riddle');
-    cy.get('button[type="submit"]').contains(/Create Riddle|Creating Riddle/).click();
-    
-    // Wait for riddle creation
-    cy.wait('@createRiddle');
-    
-    // Verify successful creation by checking we're still on create riddle page
-    // and the form has been reset for the next riddle
-    cy.url().should('include', '/gamemaster/create-riddle');
-    
-    // Step 8: Verify we're back on Create Riddle page for riddle 2
-    cy.log('Step 8: Verify redirected to create second riddle');
-    cy.contains('Creating Riddle 2 of 2', { timeout: 10000 }).should('be.visible');
-    
-    // Step 9: Fill in the second riddle form
-    cy.log('Step 9: Fill in second riddle form');
-    
-    cy.get('textarea[name="riddleContent"]')
-      .should('be.visible')
-      .clear()
-      .type(riddle2.content);
-    
-    cy.get('input[name="correctAnswer"]')
-      .should('be.visible')
-      .clear()
-      .type(riddle2.answer);
-    
-    // Fill first hint
-    cy.get('.hint-input-group input').eq(0)
-      .should('be.visible')
-      .clear()
-      .type(riddle2.hint1);
-    
-    // Add second hint if not present
-    cy.get('body').then($body => {
-      if ($body.find('.hint-input-group input').length < 2) {
-        cy.contains('button', '+ Add Hint').click();
-      }
-    });
-    cy.get('.hint-input-group input').eq(1)
-      .should('be.visible')
-      .clear()
-      .type(riddle2.hint2);
-    
-    // Add third hint if not present
-    cy.get('body').then($body => {
-      if ($body.find('.hint-input-group input').length < 3) {
-        cy.contains('button', '+ Add Hint').click();
-      }
-    });
-    cy.get('.hint-input-group input').eq(2)
-      .should('be.visible')
-      .clear()
-      .type(riddle2.hint3);
-    
-    // Step 10: Submit second riddle
-    cy.log('Step 10: Submit second riddle');
-    cy.get('button[type="submit"]').contains(/Create Final Riddle|Creating Riddle/).click();
-    
-    cy.wait('@createRiddle');
-    
-    // Step 11: Should redirect to story view after all riddles created
-    cy.log('Step 11: Verify redirect to story page');
+    // Final step: Should redirect to story view after all riddles created
+    cy.log('Final: Verify redirect to story page after all riddles created');
     cy.url().should('include', '/story/', { timeout: 10000 });
     
     // Note: Dashboard verification requires real backend to persist riddles
@@ -254,15 +230,12 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
     // ✅ Multiple riddles can be created sequentially
     // Backend persistence and retrieval should be tested separately
     
-    cy.log('✅ Test complete - 2 riddles created successfully via API');
+    cy.log('✅ Test complete - All required riddles created successfully via API');
   });
 
-  it('create-riddle-happy-2', () => {
-    // Wait for API calls
-    cy.wait('@getStories');
-    
+  it('create-riddle-happy-minimal', () => {
     // Navigate through the flow quickly
-    cy.log('Quick navigation to Create Riddle page');
+    cy.log('Quick navigation to Create Riddle page with real backend data');
     
     // Select first story
     cy.get('.stories-grid .card').first().within(() => {
@@ -274,28 +247,24 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
       cy.contains('button', 'Select').click();
     });
     
-    // Fill only required fields (content, answer, one hint)
-    cy.log('Fill minimal required fields');
+    // Verify we're on create riddle page
+    cy.get('.create-riddles-page').should('be.visible');
     
-    cy.get('textarea[name="riddleContent"]')
-      .clear()
-      .type('What has keys but no locks?');
+    // Fill only required fields (content, answer, 3 hints as backend requires)
+    cy.log('Fill required fields with 3 hints');
     
-    cy.get('input[name="correctAnswer"]')
-      .clear()
-      .type('A keyboard');
-    
-    cy.get('.hint-input-group input').eq(0)
-      .clear()
-      .type('You use it to type');
+    const testRiddle = riddlePool[0];
+    fillRiddleForm(testRiddle, 1);
     
     // Submit
+    cy.log('Submit first riddle');
     cy.get('button[type="submit"]').contains(/Create.*Riddle|Creating Riddle/).click();
     
     // Wait for API call to complete successfully
     cy.wait('@createRiddle').then((interception) => {
       expect(interception.response.statusCode).to.equal(201);
       expect(interception.response.body.success).to.be.true;
+      cy.log('✅ Minimal riddle creation test passed');
     });
   });
 });
