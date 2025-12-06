@@ -3,29 +3,69 @@
  * Tests that the system prevents users from entering more than 25 characters
  * and displays an appropriate warning message
  * 
- * Note: This test navigates directly to the answer page with mocked React Router state
+ * Prerequisites:
+ * - Backend server must be running on http://localhost:3000
+ * - Test account (id: 1) must exist in database
+ * - At least one story with riddles must exist
  */
 
 describe('Answer Input Max Length - Unhappy Path', () => {
+  let testAccountId = 1;
+  let testStoryId;
+  let testRiddleId;
+  let testRiddleData; // Store the full riddle data from backend
+
+  before(() => {
+    // Get test data from the real backend
+    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+      .then((response) => {
+        expect(response.status).to.eq(200);
+        
+        // Handle response format - could be array or { data: array }
+        const stories = Array.isArray(response.body) ? response.body : response.body.data;
+        expect(stories).to.have.length.greaterThan(0);
+        testStoryId = stories[0].id;
+        
+        cy.log(`Using story ID: ${testStoryId}`);
+        
+        // Get riddles for the story - riddles are not tied to specific panels
+        return cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/riddle`);
+      })
+      .then((response) => {
+        expect(response.status).to.eq(200);
+        
+        // Handle response format
+        const riddles = Array.isArray(response.body) ? response.body : response.body.data;
+        expect(riddles).to.have.length.greaterThan(0);
+        
+        // Find first riddle for the story
+        const riddleForStory = riddles.find(r => r.storyId === testStoryId);
+        
+        if (!riddleForStory) {
+          // If no riddles for this story, use the first riddle
+          testRiddleData = riddles[0];
+          cy.log('⚠️ No riddles found for story, using first available riddle');
+        } else {
+          testRiddleData = riddleForStory;
+          cy.log(`Using riddle ID: ${testRiddleData.id}`);
+        }
+        
+        testRiddleId = testRiddleData.id;
+        
+        // Log the actual riddle data being used
+        cy.log('Riddle content:', testRiddleData.riddleContent);
+        cy.log('Correct answer:', testRiddleData.correctAnswer);
+      });
+  });
+
   beforeEach(() => {
-    // Intercept API calls that might be made
-    cy.intercept('POST', '**/api/account/*/story/*/riddle/*/answer', {
-      statusCode: 200,
-      body: { isCorrect: false }
-    }).as('submitAnswer');
-
-    cy.intercept('GET', '**/api/account/*/story/*/riddle/*/hint/*', {
-      statusCode: 200,
-      body: { hint: 'This is a hint' }
-    }).as('getHint');
-
-    // Visit home page first to set up localStorage
-    cy.visit('/');
+    // Visit home page first to set up localStorage (frontend on port 3001)
+    cy.visit('http://localhost:3001/');
     
     cy.window().then((win) => {
       win.localStorage.setItem('xplore_auth_token', 'mock-token-123');
       win.localStorage.setItem('xplore_user_data', JSON.stringify({
-        id: 1,
+        id: testAccountId,
         username: 'testuser',
         name: 'Test User',
         email: 'test@example.com',
@@ -33,29 +73,22 @@ describe('Answer Input Max Length - Unhappy Path', () => {
       }));
     });
 
-    // Navigate directly to answer page with mocked state
-    cy.visit('/riddle/1/answer', {
+    // Navigate directly to answer page with REAL riddle data from backend
+    cy.visit(`http://localhost:3001/riddle/${testRiddleId}/answer`, {
       onBeforeLoad(win) {
-        // Mock the location.state that React Router expects
-        const riddleData = {
+        // Inject REAL riddle data fetched from backend in before() hook
+        win.__CYPRESS_RIDDLE_STATE__ = {
           riddle: {
-            id: 1,
-            riddleContent: 'What has keys but no locks?',
-            correctAnswer: 'keyboard',
-            hints: ['It\'s something you use'],
-            riddle_type: 'default'
+            id: testRiddleData.id,
+            riddleContent: testRiddleData.riddleContent,
+            correctAnswer: testRiddleData.correctAnswer,
+            hints: testRiddleData.hints || [],
+            riddle_type: testRiddleData.riddleType || 'default'
           },
-          storyId: 1,
+          storyId: testStoryId,
           currentPanelIndex: 0,
-          returnPath: '/story/1'
+          returnPath: `/story/${testStoryId}`
         };
-
-        // Store state in sessionStorage (React Router's fallback)
-        const key = `@@router_state_key_riddle_1`;
-        win.sessionStorage.setItem(key, JSON.stringify(riddleData));
-        
-        // Also inject into window for component access
-        win.__CYPRESS_RIDDLE_STATE__ = riddleData;
       }
     });
     
