@@ -106,7 +106,8 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
     cy.get('.story-panel-page').should('be.visible');
     cy.contains(/Panel \d+ of \d+/).should('be.visible');
     
-    // Step 2: Wait for riddles to load and verify "Solve This Riddle" button appears
+    // Step 2: Wait for riddles to load and ver
+    // ify "Solve This Riddle" button appears
     cy.log('Step 2: Verify riddle loaded on panel');
     cy.contains('button', 'Solve This Riddle', { timeout: 10000 }).should('be.visible');
     

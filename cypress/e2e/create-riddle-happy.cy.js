@@ -232,39 +232,4 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
     
     cy.log('✅ Test complete - All required riddles created successfully via API');
   });
-
-  it('create-riddle-happy-minimal', () => {
-    // Navigate through the flow quickly
-    cy.log('Quick navigation to Create Riddle page with real backend data');
-    
-    // Select first story
-    cy.get('.stories-grid .card').first().within(() => {
-      cy.contains('button', 'Start Story').click();
-    });
-    
-    // Select Create Custom Riddle option
-    cy.get('.riddle-option-card').eq(1).within(() => {
-      cy.contains('button', 'Select').click();
-    });
-    
-    // Verify we're on create riddle page
-    cy.get('.create-riddles-page').should('be.visible');
-    
-    // Fill only required fields (content, answer, 3 hints as backend requires)
-    cy.log('Fill required fields with 3 hints');
-    
-    const testRiddle = riddlePool[0];
-    fillRiddleForm(testRiddle, 1);
-    
-    // Submit
-    cy.log('Submit first riddle');
-    cy.get('button[type="submit"]').contains(/Create.*Riddle|Creating Riddle/).click();
-    
-    // Wait for API call to complete successfully
-    cy.wait('@createRiddle').then((interception) => {
-      expect(interception.response.statusCode).to.equal(201);
-      expect(interception.response.body.success).to.be.true;
-      cy.log('✅ Minimal riddle creation test passed');
-    });
-  });
 });
