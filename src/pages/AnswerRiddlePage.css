@@ -145,6 +145,30 @@
   margin-bottom: 0.5rem;
 }
 
+.max-length-warning {
+  background-color: #fef3c7;
+  border: 2px solid #f59e0b;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  color: #92400e;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--spacing-md);
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .max-attempts-message {
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.3);
