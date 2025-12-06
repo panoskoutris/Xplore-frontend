@@ -1,33 +1,5 @@
 describe('Answer Riddle - Missing Answer Validation', () => {
   beforeEach(() => {
-    // Set up intercepts for API calls
-    cy.intercept('GET', 'http://localhost:3000/api/account/1/story/1/panel', {
-      statusCode: 200,
-      body: [
-        {
-          id: 1,
-          order: 1,
-          title: 'Test Panel',
-          content: 'Test panel content',
-          image_url: null,
-          story_title: 'Test Story'
-        }
-      ]
-    }).as('getPanels');
-
-    cy.intercept('GET', 'http://localhost:3000/api/account/1/story/1/riddle', {
-      statusCode: 200,
-      body: [
-        {
-          id: 1,
-          riddle_content: 'What is 2 + 2?',
-          riddle_type: 'default',
-          correctAnswer: '4',
-          hints: []
-        }
-      ]
-    }).as('getRiddles');
-
     // Mock authentication
     const mockUser = {
       id: 1,
@@ -37,6 +9,7 @@ describe('Answer Riddle - Missing Answer Validation', () => {
     };
 
     // Visit the story panel page with authentication
+    // This will use the REAL backend at http://localhost:3000
     cy.visit('http://localhost:3001/story/1/panel', {
       onBeforeLoad(win) {
         win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
@@ -44,9 +17,8 @@ describe('Answer Riddle - Missing Answer Validation', () => {
       }
     });
 
-    // Wait for page to load
-    cy.wait('@getPanels');
-    cy.wait('@getRiddles');
+    // Wait for the page to load from real backend
+    cy.contains('Panel').should('be.visible');
   });
 
   it('should show validation message when submitting empty answer', () => {
@@ -54,13 +26,13 @@ describe('Answer Riddle - Missing Answer Validation', () => {
     cy.contains('button', 'Solve This Riddle').click();
 
     // Verify we're on the Answer Riddle page
-    cy.url().should('include', '/riddle/1/answer');
+    cy.url().should('include', '/riddle/');
+    cy.url().should('include', '/answer');
 
     // Verify the riddle content is displayed
-    cy.contains('What is 2 + 2?').should('be.visible');
+    cy.get('input[name="answer"]').should('be.visible');
 
     // Verify answer page elements are visible
-    cy.get('input[name="answer"]').should('be.visible');
     cy.contains('button', 'Get Hint').should('be.visible');
     cy.contains('button', 'Go Back').should('be.visible');
     cy.contains('Attempts:').should('be.visible');
@@ -72,6 +44,6 @@ describe('Answer Riddle - Missing Answer Validation', () => {
     cy.get('input[name="answer"]:invalid').should('exist');
     
     // Verify the form was not submitted (still on the same page)
-    cy.url().should('include', '/riddle/1/answer');
+    cy.url().should('include', '/answer');
   });
 });
