@@ -9,51 +9,53 @@
  */
 
 describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', () => {
-  // Test data
-  const gamemasterAuthToken = Cypress.env('GAMEMASTER_AUTH_TOKEN') || 'mock_jwt_token_for_testing';
-  const gamemasterUser = {
-    id: Cypress.env('GAMEMASTER_USER_ID') || '2',
-    username: Cypress.env('GAMEMASTER_USERNAME') || 'gamemaster',
-    name: Cypress.env('GAMEMASTER_NAME') || 'Test Gamemaster',
-    email: 'gamemaster@test.com',
-    role: 'gamemaster'
-  };
-  const testStoryId = Cypress.env('TEST_STORY_ID') || '1';
+  // Test data - using real backend data
+  let testAccountId = 2;
+  let testStoryId;
+  let testStories = [];
+
+  // Fetch real backend data before all tests
+  before(() => {
+    cy.log('🔄 Fetching real backend data for unhappy path tests...');
+    
+    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+      .then((response) => {
+        expect(response.status).to.eq(200);
+        testStories = Array.isArray(response.body) ? response.body : response.body.data;
+        expect(testStories).to.have.length.greaterThan(0);
+        testStoryId = testStories[0].id;
+        cy.log(`✅ Using story ID: ${testStoryId}`);
+        cy.log(`✅ Story title: ${testStories[0].title}`);
+      });
+  });
 
   beforeEach(() => {
-    // Clear previous state
-    cy.clearLocalStorage();
-    cy.clearCookies();
+    // Set up gamemaster authentication
+    const mockGamemaster = {
+      id: 2,
+      email: 'gamemaster@test.com',
+      role: 'gamemaster',
+      name: 'Test Gamemaster'
+    };
     
-    // Visit create riddle page with authentication and state
-    cy.visit('/gamemaster/create-riddle', {
+    // Visit home page first to initialize
+    cy.visit('http://localhost:3001', {
       onBeforeLoad(win) {
-        win.localStorage.setItem('xplore_auth_token', gamemasterAuthToken);
-        win.localStorage.setItem('xplore_user_data', JSON.stringify(gamemasterUser));
+        win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-gamemaster-token'));
+        win.localStorage.setItem('xplore_user_data', JSON.stringify(mockGamemaster));
       }
     });
     
-    // Set navigation state (story context)
-    cy.window().then((win) => {
-      // Simulate navigating from riddle options page with story context
-      win.history.replaceState(
-        {
-          storyId: testStoryId,
-          story: {
-            id: parseInt(testStoryId),
-            title: 'Test Story',
-            riddles: [1] // One riddle to create
-          },
-          currentRiddleNumber: 1,
-          totalRiddles: 1,
-          createdRiddles: []
-        },
-        '',
-        win.location.href
-      );
+    // Navigate through the flow to create riddle page
+    cy.visit('http://localhost:3001/stories');
+    cy.get('.stories-grid .card').first().within(() => {
+      cy.contains('button', 'Start Story').click();
+    });
+    cy.get('.riddle-option-card').eq(1).within(() => {
+      cy.contains('button', 'Select').click();
     });
     
-    // Wait for page to load
+    // Wait for create riddle page to load
     cy.get('.create-riddles-page', { timeout: 10000 }).should('be.visible');
     cy.get('form.create-riddles-form').should('be.visible');
   });
