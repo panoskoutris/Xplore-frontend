@@ -102,7 +102,7 @@ export const VALIDATION_RULES = {
   },
   ANSWER: {
     MIN_LENGTH: 1,
-    MAX_LENGTH: 100
+    MAX_LENGTH: 25
   }
 };
 

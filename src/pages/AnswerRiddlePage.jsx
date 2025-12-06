@@ -13,6 +13,8 @@ import HintModal from '../components/HintModal';
 import CorrectAnswerModal from '../components/CorrectAnswerModal';
 import IncorrectAnswerModal from '../components/IncorrectAnswerModal';
 import { answerApi } from '../api';
+import { VALIDATION_RULES } from '../utils/constants';
+import { validateAnswer } from '../utils/validators';
 import './AnswerRiddlePage.css';
 
 const AnswerRiddlePage = () => {
@@ -60,6 +62,13 @@ const AnswerRiddlePage = () => {
 
     if (!answer.trim()) {
       setError('Please enter an answer');
+      return;
+    }
+
+    // Validate answer length
+    const validation = validateAnswer(answer);
+    if (!validation.valid) {
+      setError(validation.message);
       return;
     }
 
@@ -236,8 +245,12 @@ const AnswerRiddlePage = () => {
                 onChange={(e) => setAnswer(e.target.value)}
                 error={error}
                 disabled={!canAttemptMore}
+                maxLength={VALIDATION_RULES.ANSWER.MAX_LENGTH}
                 required
               />
+              <div className="character-counter">
+                {answer.length} / {VALIDATION_RULES.ANSWER.MAX_LENGTH} characters
+              </div>
 
               {!canAttemptMore && (
                 <div className="max-attempts-message">
