@@ -8,39 +8,61 @@ describe('Final Story Panel - Complete Story Flow', () => {
       name: 'Test Solver'
     };
     
-    // Visit the story panel page with authentication
-    // This will use the REAL backend at http://localhost:3000
-    cy.visit('http://localhost:3001/story/1/panel', {
-      onBeforeLoad(win) {
-        win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
-        win.localStorage.setItem('xplore_user_data', JSON.stringify(mockUser));
-      }
-    });
+    // Fetch story from real backend
+    cy.request('http://localhost:3000/api/account/1/story/1').then((response) => {
+      // Backend might return data in response.body or response.body.data
+      const story = response.body.data || response.body;
+      
+      // Visit the story panel page
+      cy.visit('http://localhost:3001/story/1/panel', {
+        onBeforeLoad(win) {
+          win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
+          win.localStorage.setItem('xplore_user_data', JSON.stringify(mockUser));
+          win.localStorage.setItem('xplore_current_story', JSON.stringify(story));
+        }
+      });
 
-    // Wait for the page to load from real backend
-    cy.contains('Panel').should('be.visible');
+      // Wait for the page to load from real backend
+      cy.contains('Panel').should('be.visible');
+    });
   });
 
-  it('should complete the story when clicking "Complete Story" button on the final panel', () => {
-    // Wait for real backend data to load
+  it('should navigate from second-to-last panel to final panel and complete the story', () => {
+    // Navigate to the second-to-last panel
     cy.get('body').should('contain', 'Panel');
     
-    // Navigate to the last panel by clicking Next until we see "Complete Story" button
-    const clickNextUntilFinalPanel = () => {
+    // Click Next until we reach the second-to-last panel (Panel 4 of 5)
+    const navigateToSecondToLast = () => {
       cy.get('body').then(($body) => {
-        if ($body.text().includes('Complete Story')) {
-          // We're on the final panel, verify button is visible
-          cy.contains('button', 'Complete Story').should('be.visible');
-        } else if ($body.text().includes('Next')) {
-          // Not on final panel yet, click Next
-          cy.contains('button', 'Next').click();
-          cy.wait(500);
-          clickNextUntilFinalPanel();
+        const text = $body.text();
+        const panelMatch = text.match(/Panel (\d+) of (\d+)/);
+        
+        if (panelMatch) {
+          const currentPanel = parseInt(panelMatch[1]);
+          const totalPanels = parseInt(panelMatch[2]);
+          const secondToLast = totalPanels - 1;
+          
+          if (currentPanel < secondToLast) {
+            cy.contains('button', 'Next').click();
+            cy.wait(300);
+            navigateToSecondToLast();
+          }
         }
       });
     };
     
-    clickNextUntilFinalPanel();
+    navigateToSecondToLast();
+    
+    // Now we're on the second-to-last panel
+    // Verify Next button is visible (not Complete Story yet)
+    cy.contains('button', 'Next').should('be.visible');
+    cy.contains('button', 'Complete Story').should('not.exist');
+    
+    // Click Next to go to the final panel
+    cy.contains('button', 'Next').click();
+    
+    // Verify we're on the final panel with "Complete Story" button
+    cy.contains('button', 'Complete Story').should('be.visible');
     
     // Click the "Complete Story" button
     cy.contains('button', 'Complete Story').click();
@@ -57,20 +79,5 @@ describe('Final Story Panel - Complete Story Flow', () => {
     
     // Verify the "Back to Homepage" button is available
     cy.contains('button', 'Back to Homepage').should('be.visible');
-  });
-
-  it('should not show "Complete Story" button on non-final panels', () => {
-    // Verify we're on the first panel (uses real backend data)
-    cy.get('body').should('contain', 'Panel');
-    
-    // Verify "Complete Story" button is NOT visible
-    cy.contains('button', 'Complete Story').should('not.exist');
-    
-    // Verify "Next" button IS visible (if story has multiple panels)
-    cy.get('body').then(($body) => {
-      if ($body.text().includes('Next')) {
-        cy.contains('button', 'Next').should('be.visible');
-      }
-    });
   });
 });
