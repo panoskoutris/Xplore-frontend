@@ -41,7 +41,7 @@ const StoryPanelPage = () => {
   // Initialize session when story changes - but only load data if user exists
   useEffect(() => {
     if (!user) {
-      return; // Wait for auth to initialize
+      return;
     }
     
     initializeSession(storyId);
