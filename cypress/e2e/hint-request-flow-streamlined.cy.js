@@ -193,5 +193,88 @@ describe('Solver Hint Request Flow - Answer Page to Continue', () => {
         cy.log(`Current URL: ${url}`);
       });
     });
+
+    it('should display different hint when solver gets more wrong attempts', () => {
+      cy.wait(600);
+      cy.log('✅ Step 1: On answer page with riddle');
+      
+      // Step 2: Submit wrong answer (attempt 1)
+      cy.get('input[type="text"], textarea').first().then(($input) => {
+        if ($input.length > 0) {
+          cy.wrap($input).clear().type('wrong 1');
+        }
+      });
+      cy.contains('button', /submit|check|verify|answer/i).click({ force: true });
+      cy.wait(1000);
+      cy.log('✅ Step 2: First wrong answer submitted');
+      
+      // Close the incorrect answer modal
+      cy.contains('button', /try again/i).click({ force: true });
+      cy.wait(1000);
+      cy.log('✅ Closed first incorrect modal');
+      
+      // Step 3: Request hint after 1st attempt (should show hint 1)
+      cy.contains('button', /hint|help/i).click({ force: true });
+      cy.wait(1500);
+      cy.get('.modal-overlay').first().should('be.visible');
+      cy.log('✅ Step 3: First hint modal opened (attempt 1)');
+      
+      // Capture first hint
+      let firstHintText = '';
+      cy.get('.modal-body, .hint-modal').then(($modal) => {
+        firstHintText = $modal.text().trim();
+        cy.log(`Hint at attempt 1: ${firstHintText.substring(0, 50)}...`);
+        cy.window().then((win) => {
+          win.hintAttempt1 = firstHintText;
+        });
+      });
+      
+      // Close hint modal
+      cy.get('.modal-overlay').first().within(() => {
+        cy.contains('button', /got it|thanks|okay|ok/i).click();
+      });
+      cy.wait(1500);
+      cy.log('✅ Step 4: First hint closed');
+      
+      // Step 5: Submit another wrong answer (attempt 2)
+      cy.get('input[type="text"], textarea').first().then(($input) => {
+        if ($input.length > 0) {
+          cy.wrap($input).clear().type('wrong 2');
+        }
+      });
+      cy.contains('button', /submit|check|verify|answer/i).click({ force: true });
+      cy.wait(1000);
+      cy.log('✅ Step 5: Second wrong answer submitted');
+      
+      // Close the incorrect answer modal
+      cy.contains('button', /try again/i).click({ force: true });
+      cy.wait(1000);
+      cy.log('✅ Closed second incorrect modal');
+      
+      // Step 6: Request hint again (should now show hint 2 based on attempt counter)
+      cy.contains('button', /hint|help/i).click({ force: true });
+      cy.wait(1500);
+      cy.get('.modal-overlay').first().should('be.visible');
+      cy.log('✅ Step 6: Second hint modal opened (attempt 2)');
+      
+      // Capture second hint and compare
+      cy.get('.modal-body, .hint-modal').then(($modal) => {
+        const secondHintText = $modal.text().trim();
+        cy.log(`Hint at attempt 2: ${secondHintText.substring(0, 50)}...`);
+        
+        cy.window().then((win) => {
+          const firstHint = win.hintAttempt1;
+          expect(secondHintText).to.not.equal(firstHint);
+          cy.log('✅ Step 7: Confirmed - Hints change based on attempt count');
+        });
+      });
+      
+      // Close final hint
+      cy.get('.modal-overlay').first().within(() => {
+        cy.contains('button', /got it|thanks|okay|ok/i).click();
+      });
+      cy.wait(1000);
+      cy.log('✅ Step 8: Test complete - Different hints for different attempts');
+    });
   });
 });
