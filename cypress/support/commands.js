@@ -58,3 +58,4 @@ Cypress.Commands.add('visitAnswerPage', (riddleData) => {
     }
   });
 });
+// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
