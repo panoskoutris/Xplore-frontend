@@ -68,6 +68,14 @@ const AppRouter = () => {
           }
         />
         <Route
+          path="/riddle/:riddleId/answer"
+          element={
+            <ProtectedRoute>
+              <AnswerRiddlePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/story-selection"
           element={
             <ProtectedRoute>
