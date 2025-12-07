@@ -38,7 +38,7 @@ const StoryPanelPage = () => {
 
   const { loading, execute } = useApi();
 
-  // Initialize session when story changes
+  // Initialize session when story changes - but only load data if user exists
   useEffect(() => {
     if (!user) {
       return;
@@ -97,7 +97,7 @@ const StoryPanelPage = () => {
   };
 
   // Navigate to answer page
-  const handleAnswerClick = (riddle) => {
+  const goToAnswerPage = (riddle) => {
     if (solvedRiddles.has(String(riddle.id))) {
       showError('You already solved this riddle! Keep doing amazing! 🎉');
       return;
@@ -112,8 +112,7 @@ const StoryPanelPage = () => {
         riddle: riddle, 
         storyId: storyId,
         currentPanelIndex: currentPanelIndex,
-        returnPath: `/story/${storyId}/panel`,
-        solvedRiddles: Array.from(solvedRiddles)
+        returnPath: `/story/${storyId}/panel`
       }
     });
   };
@@ -259,6 +258,32 @@ const StoryPanelPage = () => {
                         {failedRiddles.has(String(riddle.id)) && (
                           <span className="status-failed">✕ Failed</span>
                         )}
+
+                        <div className="riddle-answer-section">
+                          <Button 
+                            variant="primary" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              goToAnswerPage(riddle);
+                            }}
+                            disabled={failedRiddles.has(String(riddle.id)) || solvedRiddles.has(String(riddle.id))}
+                            title={
+                              failedRiddles.has(String(riddle.id)) 
+                                ? 'You have exhausted all attempts for this riddle'
+                                : solvedRiddles.has(String(riddle.id))
+                                ? 'You have already solved this riddle'
+                                : ''
+                            }
+                            fullWidth
+                            className="answer-riddle-btn"
+                          >
+                            {failedRiddles.has(String(riddle.id)) 
+                              ? '❌ No More Attempts' 
+                              : solvedRiddles.has(String(riddle.id))
+                              ? '✅ Already Solved'
+                              : '🎯 Go to Answer Page'}
+                          </Button>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -276,12 +301,28 @@ const StoryPanelPage = () => {
                   <div className="riddle-action-compact">
                     <Button 
                       variant="primary" 
-                      onClick={() => handleAnswerClick(riddle)}
-                      disabled={failedRiddles.has(String(riddle.id))}
+                      onClick={() => {
+                        if (solvedRiddles.has(String(riddle.id))) {
+                          showError('You already solved this riddle! Keep doing amazing! 🎉');
+                          return;
+                        }
+                        navigate(`/riddle/${riddle.id}/answer`, { 
+                          state: { 
+                            riddle: riddle, 
+                            storyId: storyId,
+                            currentPanelIndex: currentPanelIndex,
+                            returnPath: `/story/${storyId}/panel`,
+                            solvedRiddles: Array.from(solvedRiddles)
+                          }
+                        });
+                      }}
+                      disabled={failedRiddles.has(String(riddle.id)) || solvedRiddles.has(String(riddle.id))}
                       className="solve-riddle-btn"
                     >
                       {failedRiddles.has(String(riddle.id)) 
                         ? 'No More Attempts' 
+                        : solvedRiddles.has(String(riddle.id))
+                        ? 'Already Solved'
                         : 'Solve This Riddle'}
                     </Button>
                   </div>
