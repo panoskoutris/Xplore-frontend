@@ -15,15 +15,15 @@ import {
   RoleSelectionPage,
   StorySelectionPage,
   StoryViewPage,
+  StoryPanelPage,
+  AnswerRiddlePage,
+  RiddleOptionsPage,
+  CreateRiddlesPage,
+  DatabaseRiddlesPage,
   GamemasterDashboard,    
   SolverDashboard,
-  StoryCompletionPage,
-  DatabaseRiddlesPage
+  StoryCompletionPage
 } from './pages/index.js';
-import StoryPanelPage from './pages/StoryPanelPage.jsx';
-import AnswerRiddlePage from './pages/AnswerRiddlePage.jsx';
-import RiddleOptionsPage from './pages/RiddleOptionsPage.jsx';
-import CreateRiddlesPage from './pages/CreateRiddlesPage.jsx';
 import './App.css';
 
 function App() {
