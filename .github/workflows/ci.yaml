@@ -17,21 +17,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-        env:
-          NODE_ENV: production
 
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
           start: npm start
-          wait-on: 'http://localhost:3001'
+          wait-on: 'http://localhost:3000'
         env:
           REACT_APP_BACKEND_URL: https://xplorebackend-8p3l.onrender.com/
-          NODE_ENV: development
 
   cd:
     runs-on: ubuntu-latest
