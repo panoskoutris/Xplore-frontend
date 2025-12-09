@@ -21,13 +21,18 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
           start: npm start
           wait-on: 'http://localhost:3001'
+          wait-on-timeout: 120
+          browser: chrome
+          spec: cypress/e2e/*.cy.js
         env:
           REACT_APP_BACKEND_URL: https://xplorebackend-8p3l.onrender.com/
+          CI: true
 
   cd:
     runs-on: ubuntu-latest
