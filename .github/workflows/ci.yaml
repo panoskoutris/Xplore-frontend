@@ -10,29 +10,21 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
+          node-version: '22'
 
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
           start: npm start
           wait-on: 'http://localhost:3001'
-          wait-on-timeout: 120
-          browser: chrome
-          spec: cypress/e2e/*.cy.js
         env:
           REACT_APP_BACKEND_URL: https://xplorebackend-8p3l.onrender.com/
-          CI: true
 
   cd:
     runs-on: ubuntu-latest
