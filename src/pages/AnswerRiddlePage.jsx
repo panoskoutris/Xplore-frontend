@@ -13,6 +13,8 @@ import HintModal from '../components/HintModal';
 import CorrectAnswerModal from '../components/CorrectAnswerModal';
 import IncorrectAnswerModal from '../components/IncorrectAnswerModal';
 import { answerApi } from '../api';
+import { VALIDATION_RULES } from '../utils/constants';
+import { validateAnswer } from '../utils/validators';
 import './AnswerRiddlePage.css';
 
 const AnswerRiddlePage = () => {
@@ -25,11 +27,15 @@ const AnswerRiddlePage = () => {
   // Get session-level riddle locking from context
   const { markRiddleSolved, markRiddleFailed } = useStorySession();
 
-  const [riddle, setRiddle] = useState(location.state?.riddle || null);
-  const [storyId] = useState(location.state?.storyId);
-  const [currentPanelIndex] = useState(location.state?.currentPanelIndex !== undefined ? location.state.currentPanelIndex : 0);
-  const [returnPath] = useState(location.state?.returnPath);
-  const [loading, setLoading] = useState(!location.state?.riddle);
+  // Get riddle data from location state or Cypress test data (for E2E testing)
+  const cypressTestData = typeof window !== 'undefined' ? window.__CYPRESS_RIDDLE_STATE__ : null;
+  const stateData = location.state || cypressTestData;
+  
+  const [riddle, setRiddle] = useState(stateData?.riddle || null);
+  const [storyId] = useState(stateData?.storyId);
+  const [currentPanelIndex] = useState(stateData?.currentPanelIndex !== undefined ? stateData.currentPanelIndex : 0);
+  const [returnPath] = useState(stateData?.returnPath);
+  const [loading, setLoading] = useState(!stateData?.riddle);
   const [submitting, setSubmitting] = useState(false);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState(null);
@@ -40,6 +46,7 @@ const AnswerRiddlePage = () => {
   const [showHint, setShowHint] = useState(false);
   const [showCorrect, setShowCorrect] = useState(false);
   const [showIncorrect, setShowIncorrect] = useState(false);
+  const [showMaxLengthWarning, setShowMaxLengthWarning] = useState(false);
 
   useEffect(() => {
     // If no riddle data was passed, redirect back
@@ -60,6 +67,13 @@ const AnswerRiddlePage = () => {
 
     if (!answer.trim()) {
       setError('Please enter an answer');
+      return;
+    }
+
+    // Validate answer length
+    const validation = validateAnswer(answer);
+    if (!validation.valid) {
+      setError(validation.message);
       return;
     }
 
@@ -233,11 +247,31 @@ const AnswerRiddlePage = () => {
                 type="text"
                 placeholder="Type your answer here..."
                 value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
+                onChange={(e) => {
+                  const newValue = e.target.value;
+                  setAnswer(newValue);
+                  // Show warning if trying to type at max length
+                  if (newValue.length >= VALIDATION_RULES.ANSWER.MAX_LENGTH) {
+                    setShowMaxLengthWarning(true);
+                    setTimeout(() => setShowMaxLengthWarning(false), 3000);
+                  } else {
+                    setShowMaxLengthWarning(false);
+                  }
+                }}
                 error={error}
                 disabled={!canAttemptMore}
+                maxLength={VALIDATION_RULES.ANSWER.MAX_LENGTH}
                 required
               />
+              <div className="character-counter">
+                {answer.length} / {VALIDATION_RULES.ANSWER.MAX_LENGTH} characters
+              </div>
+
+              {showMaxLengthWarning && (
+                <div className="max-length-warning">
+                  ⚠️ You cannot enter more than {VALIDATION_RULES.ANSWER.MAX_LENGTH} characters!
+                </div>
+              )}
 
               {!canAttemptMore && (
                 <div className="max-attempts-message">
