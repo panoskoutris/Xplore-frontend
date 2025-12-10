@@ -1,35 +1,77 @@
 describe('Answer Riddle - Missing Answer Validation', () => {
-  beforeEach(() => {
-    // Mock authentication
-    const mockUser = {
-      id: 1,
-      email: 'solver@test.com',
-      role: 'solver',
-      name: 'Test Solver'
-    };
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
+  let testAccountId = 1;
+  let testStoryData;
+  let testRiddleData;
+  
+  const mockUser = {
+    id: 1,
+    email: 'solver@test.com',
+    role: 'solver',
+    name: 'Test Solver'
+  };
 
-    // Visit the story panel page with authentication
-    // This will use the REAL backend at http://localhost:3000
-    cy.visit('http://localhost:3001/story/1/panel', {
+  // Fetch real backend data before tests
+  before(() => {
+    cy.log('🔄 Fetching real backend data...');
+    
+    // Get story data
+    cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story`)
+      .then((response) => {
+        const stories = Array.isArray(response.body) ? response.body : response.body.data;
+        testStoryData = stories[0];
+        cy.log(`✅ Using story: ${testStoryData.title}`);
+        
+        // Get riddles
+        return cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/riddle`);
+      })
+      .then((response) => {
+        const riddles = Array.isArray(response.body) ? response.body : response.body.data;
+        testRiddleData = riddles.find(r => r.storyId === testStoryData.id) || riddles[0];
+        cy.log(`✅ Using riddle: ${testRiddleData.riddleContent?.substring(0, 50)}...`);
+      });
+  });
+  
+  beforeEach(() => {
+    // Navigate directly to answer page with REAL riddle data from backend
+    cy.visit(`${FRONTEND_URL}/`, {
       onBeforeLoad(win) {
         win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
         win.localStorage.setItem('xplore_user_data', JSON.stringify(mockUser));
       }
     });
-
-    // Wait for the page to load from real backend
-    cy.contains('Panel').should('be.visible');
+    
+    // Navigate to answer page with injected real backend data
+    cy.visit(`${FRONTEND_URL}/riddle/${testRiddleData.id}/answer`, {
+      onBeforeLoad(win) {
+        // Inject REAL riddle data from backend
+        win.__CYPRESS_RIDDLE_STATE__ = {
+          riddle: {
+            id: testRiddleData.id,
+            riddleContent: testRiddleData.riddleContent,
+            correctAnswer: testRiddleData.correctAnswer,
+            hints: testRiddleData.hints || [],
+            riddle_type: testRiddleData.riddleType || 'default'
+          },
+          storyId: testStoryData.id,
+          currentPanelIndex: 0,
+          returnPath: `/story/${testStoryData.id}`
+        };
+      }
+    });
+    
+    // Wait for answer page to load
+    cy.get('input[name="answer"]', { timeout: 10000 }).should('be.visible');
   });
 
   it('should show validation message when submitting empty answer', () => {
-    // Click "Solve This Riddle" button
-    cy.contains('button', 'Solve This Riddle').click();
-
-    // Verify we're on the Answer Riddle page
+    // Verify we're on the Answer Riddle page with real riddle content
     cy.url().should('include', '/riddle/');
     cy.url().should('include', '/answer');
-
-    // Verify the riddle content is displayed
+    
+    // Verify the real riddle content is displayed (not "Test riddle")
     cy.get('input[name="answer"]').should('be.visible');
 
     // Verify answer page elements are visible

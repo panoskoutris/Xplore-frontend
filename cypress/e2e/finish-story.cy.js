@@ -1,4 +1,7 @@
 describe('Final Story Panel - Complete Story Flow', () => {
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
   beforeEach(() => {
     // Mock authentication
     const mockUser = {
@@ -9,12 +12,12 @@ describe('Final Story Panel - Complete Story Flow', () => {
     };
     
     // Fetch story from real backend
-    cy.request('http://localhost:3000/api/account/1/story/1').then((response) => {
+    cy.request(`${BACKEND_URL}/api/account/1/story/1`).then((response) => {
       // Backend might return data in response.body or response.body.data
       const story = response.body.data || response.body;
       
       // Visit the story panel page
-      cy.visit('http://localhost:3001/story/1/panel', {
+      cy.visit(`${FRONTEND_URL}/story/1/panel`, {
         onBeforeLoad(win) {
           win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
           win.localStorage.setItem('xplore_user_data', JSON.stringify(mockUser));
