@@ -3,7 +3,7 @@
  * Toast/notification state management
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { DELAYS } from '../utils/constants.js';
 
 /**

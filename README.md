@@ -11,16 +11,19 @@ Xplore is an interactive educational platform where users can read stories, solv
 
 ## Tech Stack
 
-- **Frontend**: React 18.2+ with React Router
-- **Styling**: Modern CSS with Grid/Flexbox
+- **Frontend**: React 18.2 with React Router 6
+- **Styling**: Modern CSS with CSS Variables
 - **HTTP Client**: Axios
-- **Development**: Create React App
+- **Testing**: Cypress (E2E)
+- **Build Tool**: React Scripts 5
+- **CI/CD**: GitHub Actions
+- **Deployment**: Render
 
-##  Quick Start
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 16+ and npm
-- Backend API server running
+- Node.js 22+ and npm
+- Backend API server running at `http://localhost:3000` or configured via environment variables
 
 ### Installation
 
@@ -32,11 +35,15 @@ cd XploreFrontend
 # Install dependencies
 npm install
 
+# Copy environment variables
+cp .env.example .env
+# Edit .env with your backend URL
+
 # Start development server
 npm start
 ```
 
-The app will be available at `http://localhost:3000`
+The app will be available at `http://localhost:3001`
 
 ## Features
 
@@ -56,33 +63,85 @@ The app will be available at `http://localhost:3000`
 - **Answer Riddle**: Interactive riddle-solving interface
 - **Create Content**: Forms for creating riddles and stories
 
-## Project Structure
+## 📁 Project Structure
 
 ```
-src/
-├── api/           # API service modules
-├── components/    # Reusable UI components
-├── context/       # React Context providers
-├── hooks/         # Custom React hooks
-├── pages/         # Application pages/routes
-├── router/        # Routing configuration
-└── utils/         # Utility functions and helpers
-```
-
+XploreFrontend/
+├── .github/
+│   └── workflows/
+│       └── ci.yaml          # CI/CD pipeline
+├── cypress/
+│   ├── e2e/                 # E2E test specs
+│   └── support/             # Cypress support files
+├── public/                  # Static assets
+├── src/
+│   ├── api/                 # API service modules
 ## 🌐 API Integration
 
-The frontend expects a REST API with the following endpoints:
+The frontend communicates with the backend API server. Configure via environment variables:
 
+```bash
+REACT_APP_API_BASE_URL=http://localhost:3000/api
+```
+
+### API Endpoints
 - **Authentication**: `/api/auth/*`
-- **Stories**: `/api/stories/*`
-- **Riddles**: `/api/riddles/*`
-- **Panels**: `/api/panels/*`
-- **Answers**: `/api/answers/*`
-- **Hints**: `/api/hints/*`
-- **Invitations**: `/api/invitations/*`
+- **Accounts**: `/api/account/{id}/*`
+- **Stories**: `/api/account/{id}/story/*`
+- **Riddles**: `/api/account/{id}/riddle/*`
+- **Panels**: `/api/account/{id}/story/{storyId}/panel/*`
+- **Answers**: `/api/account/{id}/story/{storyId}/riddle/{riddleId}/answer`
+- **Hints**: `/api/hint/*`
+- **Invitations**: `/api/invitation/*`
 
 See `src/api/` directory for detailed API service implementations.
 
+## 🧪 Testing
+
+### E2E Tests with Cypress
+
+```bash
+# Open Cypress Test Runner
+npm run cypress:open
+
+# Run tests headlessly
+npm run cypress:run
+
+# Run tests in specific browser
+npm run test:e2e:chrome
+```
+
+### Test Coverage
+- User authentication flow
+- Role selection (Solver/Gamemaster)
+- Story browsing and selection
+- Riddle solving with hints
+- Answer validation
+- Custom riddle creation
+- Complete story flow
+
+## 🚀 Deployment
+
+The application is deployed on Render with automatic deployments from the `main` branch.
+
+**Live App**: [xplorefrontend.onrender.com](https://xplorefrontend.onrender.com)
+
+### Environment Variables (Production)
+```bash
+REACT_APP_API_BASE_URL=https://xplorebackend-8p3l.onrender.com/api
+```
+
+## 🛠️ Available Scripts
+
+```bash
+npm start          # Start development server
+npm run build      # Build for production
+npm test           # Run tests
+npm run lint       # Run ESLint
+npm run format     # Format code with Prettier
+npm run cypress:open   # Open Cypress Test Runner
+npm run cypress:run    # Run Cypress tests headlessly
+```
 ## 👥 Team
 
 Developed by the Xplore Team at ECE Auth.
