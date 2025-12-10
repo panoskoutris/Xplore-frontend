@@ -25,6 +25,7 @@ jobs:
         run: npm run build
         env:
           CI: false
+          REACT_APP_API_BASE_URL: https://xplorebackend-8p3l.onrender.com/api
 
       - name: Cypress run
         uses: cypress-io/github-action@v6
