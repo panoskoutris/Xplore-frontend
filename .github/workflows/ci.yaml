@@ -21,10 +21,12 @@ jobs:
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
-          start: npm run start:ci
+          build: npm run build
+          start: npx serve -s build -l 3001
           wait-on: 'http://localhost:3001'
-          wait-on-timeout: 120
+          wait-on-timeout: 60
         env:
+          CI: true
           CYPRESS_BACKEND_URL: https://xplorebackend-8p3l.onrender.com
           CYPRESS_FRONTEND_URL: http://localhost:3001
 
