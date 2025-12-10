@@ -17,6 +17,9 @@
  */
 
 describe('Solver Answer Riddle - Complete Story Flow', () => {
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
   let testAccountId = 1;
   let testStoryId;
   let testPanels;
@@ -31,7 +34,7 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
 
   before(() => {
     // Get real test data from backend
-    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+    cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story`)
       .then((response) => {
         expect(response.status).to.eq(200);
         
@@ -43,7 +46,7 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
         cy.log(`✅ Using story ID: ${testStoryId}`);
         
         // Get panels for the story
-        return cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story/${testStoryId}/panel`);
+        return cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story/${testStoryId}/panel`);
       })
       .then((response) => {
         expect(response.status).to.eq(200);
@@ -56,7 +59,7 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
         cy.log(`First panel: ${testPanels[0].title}`);
         
         // Get riddles for the story
-        return cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story/${testStoryId}/riddle`);
+        return cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story/${testStoryId}/riddle`);
       })
       .then((response) => {
         expect(response.status).to.eq(200);
@@ -75,7 +78,7 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
 
   beforeEach(() => {
     // Visit home page first to set up localStorage
-    cy.visit('http://localhost:3001/');
+    cy.visit(`${FRONTEND_URL}/`);
     
     cy.window().then((win) => {
       win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-solver-token'));
@@ -83,7 +86,7 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
     });
 
     // Mock answer submission endpoint - always return success for happy path
-    cy.intercept('POST', `http://localhost:3000/api/account/${testAccountId}/story/${testStoryId}/riddle/*/answer`, {
+    cy.intercept('POST', `${BACKEND_URL}/api/account/${testAccountId}/story/${testStoryId}/riddle/*/answer`, {
       statusCode: 200,
       body: {
         success: true,
@@ -94,7 +97,7 @@ describe('Solver Answer Riddle - Complete Story Flow', () => {
     }).as('submitAnswer');
 
     // Navigate to story panel page (backend will provide real data)
-    cy.visit(`http://localhost:3001/story/${testStoryId}/panel`);
+    cy.visit(`${FRONTEND_URL}/story/${testStoryId}/panel`);
     
     // Wait for page to load with real backend data
     cy.get('.story-panel-page', { timeout: 10000 }).should('be.visible');

@@ -4,12 +4,16 @@
  * and displays an appropriate warning message
  * 
  * Prerequisites:
- * - Backend server must be running on http://localhost:3000
+ * - Backend server must be accessible (localhost:3000 or deployed URL)
  * - Test account (id: 1) must exist in database
  * - At least one story with riddles must exist
  */
 
 describe('Answer Input Max Length - Unhappy Path', () => {
+  // Use environment variables for URLs (supports both local and CI)
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
   let testAccountId = 1;
   let testStoryId;
   let testRiddleId;
@@ -17,7 +21,7 @@ describe('Answer Input Max Length - Unhappy Path', () => {
 
   before(() => {
     // Get test data from the real backend
-    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+    cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story`)
       .then((response) => {
         expect(response.status).to.eq(200);
         
@@ -29,7 +33,7 @@ describe('Answer Input Max Length - Unhappy Path', () => {
         cy.log(`Using story ID: ${testStoryId}`);
         
         // Get riddles for the story - riddles are not tied to specific panels
-        return cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/riddle`);
+        return cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/riddle`);
       })
       .then((response) => {
         expect(response.status).to.eq(200);
@@ -59,8 +63,8 @@ describe('Answer Input Max Length - Unhappy Path', () => {
   });
 
   beforeEach(() => {
-    // Visit home page first to set up localStorage (frontend on port 3001)
-    cy.visit('http://localhost:3001/');
+    // Visit home page first to set up localStorage
+    cy.visit(`${FRONTEND_URL}/`);
     
     cy.window().then((win) => {
       win.localStorage.setItem('xplore_auth_token', 'mock-token-123');
@@ -74,7 +78,7 @@ describe('Answer Input Max Length - Unhappy Path', () => {
     });
 
     // Navigate directly to answer page with REAL riddle data from backend
-    cy.visit(`http://localhost:3001/riddle/${testRiddleId}/answer`, {
+    cy.visit(`${FRONTEND_URL}/riddle/${testRiddleId}/answer`, {
       onBeforeLoad(win) {
         // Inject REAL riddle data fetched from backend in before() hook
         win.__CYPRESS_RIDDLE_STATE__ = {

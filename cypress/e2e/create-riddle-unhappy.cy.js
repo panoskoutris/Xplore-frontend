@@ -9,6 +9,9 @@
  */
 
 describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', () => {
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
   // Test data - using real backend data
   let testAccountId = 2;
   let testStoryId;
@@ -18,7 +21,7 @@ describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', ()
   before(() => {
     cy.log('🔄 Fetching real backend data for unhappy path tests...');
     
-    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+    cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story`)
       .then((response) => {
         expect(response.status).to.eq(200);
         testStories = Array.isArray(response.body) ? response.body : response.body.data;
@@ -39,7 +42,7 @@ describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', ()
     };
     
     // Visit home page first to initialize
-    cy.visit('http://localhost:3001', {
+    cy.visit(`${FRONTEND_URL}`, {
       onBeforeLoad(win) {
         win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-gamemaster-token'));
         win.localStorage.setItem('xplore_user_data', JSON.stringify(mockGamemaster));
@@ -47,7 +50,7 @@ describe('Gamemaster Create Riddle - Missing Required Fields (Unhappy Path)', ()
     });
     
     // Navigate through the flow to create riddle page
-    cy.visit('http://localhost:3001/stories');
+    cy.visit(`${FRONTEND_URL}/stories`);
     cy.get('.stories-grid .card').first().within(() => {
       cy.contains('button', 'Start Story').click();
     });

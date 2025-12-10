@@ -24,7 +24,8 @@ jobs:
           start: npm start
           wait-on: 'http://localhost:3001'
         env:
-          REACT_APP_BACKEND_URL: https://xplorebackend-8p3l.onrender.com/
+          CYPRESS_BACKEND_URL: https://xplorebackend-8p3l.onrender.com
+          CYPRESS_FRONTEND_URL: http://localhost:3001
 
   cd:
     runs-on: ubuntu-latest

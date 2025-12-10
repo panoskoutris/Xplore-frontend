@@ -12,13 +12,16 @@
  */
 
 describe('Complete User Journey - Role Selection to Final Pages', () => {
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
   let testAccountId = 1;
   let testStoryId = 1;
 
   describe('Solver Journey: Role Selection → Stories → Story Details', () => {
     it('should complete full solver journey from role selection to story view', () => {
       // Step 1: Start at role selection page
-      cy.visit('http://localhost:3001/role-selection');
+      cy.visit(`${FRONTEND_URL}/role-selection`);
       cy.wait(1000);
       cy.url().should('include', '/role-selection');
       cy.get('button, [role="button"]').should('have.length.greaterThan', 0);
@@ -52,7 +55,7 @@ describe('Complete User Journey - Role Selection to Final Pages', () => {
         role: 'solver',
         name: 'Test Solver'
       };
-      cy.visit('http://localhost:3001/stories', {
+      cy.visit(`${FRONTEND_URL}/stories`, {
         onBeforeLoad(win) {
           win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
           win.localStorage.setItem('xplore_user_data', JSON.stringify(mockSolver));
@@ -93,7 +96,7 @@ describe('Complete User Journey - Role Selection to Final Pages', () => {
   describe('Gamemaster Journey: Role Selection → Stories → Gamemaster Riddles', () => {
     it('should complete full gamemaster journey from role selection to riddles page', () => {
       // Step 1: Start at role selection page
-      cy.visit('http://localhost:3001/role-selection');
+      cy.visit(`${FRONTEND_URL}/role-selection`);
       cy.wait(1000);
       cy.url().should('include', '/role-selection');
       cy.get('button, [role="button"]').should('have.length.greaterThan', 0);
@@ -122,7 +125,7 @@ describe('Complete User Journey - Role Selection to Final Pages', () => {
 
       // Step 4: Navigate to gamemaster riddles page
       cy.wait(600);
-      cy.visit('http://localhost:3001/gamemaster/riddles');
+      cy.visit(`${FRONTEND_URL}/gamemaster/riddles`);
       cy.wait(1500);
       cy.log('✅ Step 4: Navigated to gamemaster riddles page');
 

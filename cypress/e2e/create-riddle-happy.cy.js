@@ -13,6 +13,9 @@
  */
 
 describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
+  const BACKEND_URL = Cypress.env('BACKEND_URL') || 'http://localhost:3000';
+  const FRONTEND_URL = Cypress.env('FRONTEND_URL') || 'http://localhost:3001';
+  
   // Test data - using real backend data
   let testAccountId = 2;
   let testStoryId;
@@ -48,7 +51,7 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
   before(() => {
     cy.log('🔄 Fetching real backend data...');
     
-    cy.request('GET', `http://localhost:3000/api/account/${testAccountId}/story`)
+    cy.request('GET', `${BACKEND_URL}/api/account/${testAccountId}/story`)
       .then((response) => {
         expect(response.status).to.eq(200);
         testStories = Array.isArray(response.body) ? response.body : response.body.data;
@@ -67,7 +70,7 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
 
   beforeEach(() => {
     // Only mock the POST riddle creation endpoint for happy path
-    cy.intercept('POST', 'http://localhost:3000/api/account/2/story/*/riddle', (req) => {
+    cy.intercept('POST', `${BACKEND_URL}/api/account/2/story/*/riddle`, (req) => {
       req.reply({
         statusCode: 201,
         body: {
@@ -95,7 +98,7 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
     };
 
     // Visit home page first to initialize, then navigate to stories
-    cy.visit('http://localhost:3001', {
+    cy.visit(`${FRONTEND_URL}`, {
       onBeforeLoad(win) {
         win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-gamemaster-token'));
         win.localStorage.setItem('xplore_user_data', JSON.stringify(mockGamemaster));
@@ -103,7 +106,7 @@ describe('Gamemaster Create Custom Riddle - Complete Story Flow', () => {
     });
     
     // Navigate to stories page
-    cy.visit('http://localhost:3001/stories');
+    cy.visit(`${FRONTEND_URL}/stories`);
   });
 
   // Helper function to fill a riddle form with all 3 hints
