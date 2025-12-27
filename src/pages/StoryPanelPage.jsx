@@ -15,7 +15,7 @@ import './StoryPanelPage.css';
 const StoryPanelPage = () => {
   const { storyId } = useParams();
   const { user } = useAuth();
-  const { currentStory, goToPanel, incrementAttempts } = useStory();
+  const { currentStory, goToPanel } = useStory();
   const { showSuccess, showError } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
