@@ -135,7 +135,7 @@ const StoryPanelPage = () => {
       const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
       setCurrentHint(data);
       setShowHintModal(true);
-    } catch (error) {
+    } catch (_error) {
       showError('Failed to get hint');
     }
   };
