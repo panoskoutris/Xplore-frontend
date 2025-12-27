@@ -8,7 +8,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, useApi, useStory, useNotification } from '../hooks';
 import { useStorySession } from '../context/StorySessionContext';
-import { panelApi, hintApi, riddleApi } from '../api';
+import { panelApi, riddleApi } from '../api';
 import { Button, Card, Modal, Loader } from '../components';
 import './StoryPanelPage.css';
 
@@ -32,7 +32,7 @@ const StoryPanelPage = () => {
   
   // UI state
   const [showHintModal, setShowHintModal] = useState(false);
-  const [currentHint, setCurrentHint] = useState(null);
+  const [currentHint] = useState(null);
 
   const { loading, execute } = useApi();
 
