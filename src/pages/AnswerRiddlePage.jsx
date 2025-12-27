@@ -31,7 +31,7 @@ const AnswerRiddlePage = () => {
   const cypressTestData = typeof window !== 'undefined' ? window.__CYPRESS_RIDDLE_STATE__ : null;
   const stateData = location.state || cypressTestData;
   
-  const [riddle, setRiddle] = useState(stateData?.riddle || null);
+  const [riddle] = useState(stateData?.riddle || null);
   const [storyId] = useState(stateData?.storyId);
   const [currentPanelIndex] = useState(stateData?.currentPanelIndex !== undefined ? stateData.currentPanelIndex : 0);
   const [returnPath] = useState(stateData?.returnPath);

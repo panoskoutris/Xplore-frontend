@@ -1,4 +1,4 @@
-﻿﻿/**
+﻿/**
  * StorySelectionPage Component
  * Choose and start a story
  */
