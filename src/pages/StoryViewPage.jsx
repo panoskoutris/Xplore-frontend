@@ -40,7 +40,7 @@ const StoryViewPage = () => {
     navigate(`/story/${storyId}/panel`);
   };
 
-  const handleInviteSolver = () => {
+  const _handleInviteSolver = () => {
     setShowInvitation(true);
   };
 

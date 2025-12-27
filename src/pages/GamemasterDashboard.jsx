@@ -7,13 +7,13 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, useApi, useNotification } from '../hooks';
 import { riddleApi, invitationApi, storyApi, accountApi } from '../api';
-import { Button, Card, Modal, Input, Loader } from '../components';
+import { Button, Card, Modal, Input } from '../components';
 import './GamemasterDashboard.css';
 
 const GamemasterDashboard = () => {
   const { user } = useAuth();
   const { showSuccess, showError } = useNotification();
-  const { loading, execute } = useApi();
+  const { loading: _loading, execute } = useApi();
   const navigate = useNavigate();
 
   const [stories, setStories] = useState([]);
