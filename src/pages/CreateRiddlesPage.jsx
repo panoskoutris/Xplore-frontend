@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useNotification, useAuth } from '../hooks';
-import { Button, Input, Card } from '../components';
+import { Button, Card } from '../components';
 import { riddleApi } from '../api';
 import './CreateRiddlesPage.css';
 
@@ -32,7 +32,6 @@ const CreateRiddlesPage = () => {
   const [errors, setErrors] = useState({});
 
   const difficulties = ['Easy', 'Medium', 'Hard'];
-  const categories = ['Logic', 'Math', 'Language', 'Science', 'History', 'General'];
 
   const validate = () => {
     const newErrors = {};

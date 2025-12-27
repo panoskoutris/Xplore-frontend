@@ -35,35 +35,14 @@ describe('Answer Riddle - Missing Answer Validation', () => {
   });
   
   beforeEach(() => {
-    // Navigate directly to answer page with REAL riddle data from backend
-    cy.visit(`${FRONTEND_URL}/`, {
-      onBeforeLoad(win) {
-        win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
-        win.localStorage.setItem('xplore_user_data', JSON.stringify(mockUser));
-      }
+    // Use shared setup command
+    cy.setupAnswerPage({
+      frontendUrl: FRONTEND_URL,
+      mockUser,
+      testRiddleData,
+      testStoryData,
+      inputSelector: 'input[name="answer"]'
     });
-    
-    // Navigate to answer page with injected real backend data
-    cy.visit(`${FRONTEND_URL}/riddle/${testRiddleData.id}/answer`, {
-      onBeforeLoad(win) {
-        // Inject REAL riddle data from backend
-        win.__CYPRESS_RIDDLE_STATE__ = {
-          riddle: {
-            id: testRiddleData.id,
-            riddleContent: testRiddleData.riddleContent,
-            correctAnswer: testRiddleData.correctAnswer,
-            hints: testRiddleData.hints || [],
-            riddle_type: testRiddleData.riddleType || 'default'
-          },
-          storyId: testStoryData.id,
-          currentPanelIndex: 0,
-          returnPath: `/story/${testStoryData.id}`
-        };
-      }
-    });
-    
-    // Wait for answer page to load
-    cy.get('input[name="answer"]', { timeout: 10000 }).should('be.visible');
   });
 
   it('should show validation message when submitting empty answer', () => {

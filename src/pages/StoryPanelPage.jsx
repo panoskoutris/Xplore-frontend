@@ -8,15 +8,15 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth, useApi, useStory, useNotification } from '../hooks';
 import { useStorySession } from '../context/StorySessionContext';
-import { panelApi, answerApi, hintApi, riddleApi } from '../api';
+import { panelApi, riddleApi } from '../api';
 import { Button, Card, Modal, Loader } from '../components';
 import './StoryPanelPage.css';
 
 const StoryPanelPage = () => {
   const { storyId } = useParams();
   const { user } = useAuth();
-  const { currentStory, goToPanel, incrementAttempts } = useStory();
-  const { showSuccess, showError } = useNotification();
+  const { currentStory, goToPanel } = useStory();
+  const { showError } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
   const hasRestoredState = useRef(false);
@@ -31,10 +31,8 @@ const StoryPanelPage = () => {
   const [storyTitle, setStoryTitle] = useState('');
   
   // UI state
-  const [answer, setAnswer] = useState('');
   const [showHintModal, setShowHintModal] = useState(false);
-  const [currentHint, setCurrentHint] = useState(null);
-  const [expandedRiddleId, setExpandedRiddleId] = useState(null);
+  const [currentHint] = useState(null);
 
   const { loading, execute } = useApi();
 
@@ -130,53 +128,6 @@ const StoryPanelPage = () => {
     
     // This panel has no riddles (story-only panel)
     return [];
-  };
-
-  const handleSubmitAnswer = async (riddleId, riddleAnswer) => {
-    if (!answer.trim()) {
-      showError('Please enter an answer');
-      return;
-    }
-
-    try {
-      await execute(() =>
-        answerApi.submitAnswer(user.id, storyId, riddleId, {
-          answerText: answer,
-          attemptNumber: 1
-        })
-      );
-
-      showSuccess('Correct answer!');
-      incrementAttempts();
-      setAnswer('');
-
-      // Move to next panel
-      if (currentPanelIndex < panels.length - 1) {
-        const nextIndex = currentPanelIndex + 1;
-        setCurrentPanelIndex(nextIndex);
-        goToPanel(panels[nextIndex]);
-      } else {
-        // This is the last panel - navigate to completion page
-        showSuccess('Story completed!');
-        navigate('/story-completion', {
-          state: { storyName: storyTitle || currentStory?.title || currentStory?.name || 'the story' }
-        });
-      }
-      setExpandedRiddleId(null);
-    } catch (error) {
-      showError('Incorrect answer. Try again!');
-      incrementAttempts();
-    }
-  };
-
-  const handleRequestHint = async (riddleId) => {
-    try {
-      const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
-      setCurrentHint(data);
-      setShowHintModal(true);
-    } catch (error) {
-      showError('Failed to get hint');
-    }
   };
 
   const handleNextPanel = () => {

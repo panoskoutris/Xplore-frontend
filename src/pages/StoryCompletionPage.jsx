@@ -4,7 +4,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useStorySession } from '../context/StorySessionContext';
 import { Button, Card } from '../components';
 import './StoryCompletionPage.css';
@@ -12,7 +12,6 @@ import './StoryCompletionPage.css';
 const StoryCompletionPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { storyId } = useParams();
   
   // Get story name from location state
   const storyName = location.state?.storyName || 'the story';
