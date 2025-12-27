@@ -66,6 +66,48 @@ Cypress.Commands.add('verifyIncorrectAnswerModal', () => {
     .should('be.visible');
   cy.contains(/incorrect|wrong|try again/i).should('be.visible');
 });
+
+/**
+ * Custom command to navigate to answer page with injected riddle data
+ * @param {object} config - Configuration object
+ * @param {string} config.frontendUrl - Frontend URL
+ * @param {object} config.mockUser - Mock user object
+ * @param {object} config.testRiddleData - Riddle data from backend
+ * @param {object} config.testStoryData - Story data from backend
+ * @param {string} config.inputSelector - Selector for the input field (optional)
+ */
+Cypress.Commands.add('setupAnswerPage', ({ frontendUrl, mockUser, testRiddleData, testStoryData, inputSelector = 'input[name="answer"], input[type="text"], textarea' }) => {
+  // Navigate to home with auth
+  cy.visit(frontendUrl, {
+    onBeforeLoad(win) {
+      win.localStorage.setItem('xplore_auth_token', JSON.stringify('mock-auth-token'));
+      win.localStorage.setItem('xplore_user_data', JSON.stringify(mockUser));
+    }
+  });
+  
+  // Navigate to answer page with injected real backend data
+  cy.visit(`${frontendUrl}/riddle/${testRiddleData.id}/answer`, {
+    onBeforeLoad(win) {
+      // Inject REAL riddle data from backend
+      win.__CYPRESS_RIDDLE_STATE__ = {
+        riddle: {
+          id: testRiddleData.id,
+          riddleContent: testRiddleData.riddleContent,
+          correctAnswer: testRiddleData.correctAnswer,
+          hints: testRiddleData.hints || [],
+          riddle_type: testRiddleData.riddleType || 'default'
+        },
+        storyId: testStoryData.id,
+        currentPanelIndex: 0,
+        returnPath: `/story/${testStoryData.id}`
+      };
+    }
+  });
+  
+  // Wait for answer page to load
+  cy.get(inputSelector, { timeout: 10000 }).should('be.visible');
+});
+
 // This example commands.js shows you how to
 // create various custom commands and overwrite
 // existing commands.
