@@ -40,10 +40,6 @@ const StoryViewPage = () => {
     navigate(`/story/${storyId}/panel`);
   };
 
-  const _handleInviteSolver = () => {
-    setShowInvitation(true);
-  };
-
   if (loading) {
     return (
       <div className="story-view-loading">

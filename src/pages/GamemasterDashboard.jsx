@@ -13,7 +13,7 @@ import './GamemasterDashboard.css';
 const GamemasterDashboard = () => {
   const { user } = useAuth();
   const { showSuccess, showError } = useNotification();
-  const { loading: _loading, execute } = useApi();
+  const { execute } = useApi();
   const navigate = useNavigate();
 
   const [stories, setStories] = useState([]);
