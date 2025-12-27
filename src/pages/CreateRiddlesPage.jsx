@@ -32,7 +32,6 @@ const CreateRiddlesPage = () => {
   const [errors, setErrors] = useState({});
 
   const difficulties = ['Easy', 'Medium', 'Hard'];
-  const categories = ['Logic', 'Math', 'Language', 'Science', 'History', 'General'];
 
   const validate = () => {
     const newErrors = {};

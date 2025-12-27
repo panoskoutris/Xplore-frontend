@@ -8,7 +8,7 @@ import React from 'react';
 import { Button } from './index';
 import './CorrectAnswerModal.css';
 
-const CorrectAnswerModal = ({ riddleTitle, onClose, storyId, nextPanelIndex, navigate, riddleId }) => {
+const CorrectAnswerModal = ({ riddleTitle, onClose, storyId, nextPanelIndex, navigate }) => {
   const handleContinue = () => {
     // Call onClose first to trigger session locking in AnswerRiddlePage
     onClose();

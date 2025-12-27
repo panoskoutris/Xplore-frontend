@@ -15,7 +15,6 @@ const StoryViewPage = () => {
   const navigate = useNavigate();
   const [story, setStory] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [showInvitation, setShowInvitation] = useState(false);
   const { user } = useAuth();
 
@@ -26,7 +25,7 @@ const StoryViewPage = () => {
         const response = await storyApi.getStoryById(user.id, storyId);
         setStory(response.data);
       } catch (err) {
-        setError(err.message || 'Failed to load story');
+        console.error('Failed to load story:', err);
       } finally {
         setLoading(false);
       }
@@ -49,16 +48,6 @@ const StoryViewPage = () => {
     return (
       <div className="story-view-loading">
         <Loader size="large" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="story-view-error">
-        <h2>Error Loading Story</h2>
-        <p>{error}</p>
-        <Button onClick={() => navigate('/stories')}>Back to Stories</Button>
       </div>
     );
   }

@@ -12,7 +12,6 @@ import './StoryCompletionPage.css';
 const StoryCompletionPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { storyId } = useParams();
   
   // Get story name from location state
   const storyName = location.state?.storyName || 'the story';
