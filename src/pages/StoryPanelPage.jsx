@@ -16,7 +16,7 @@ const StoryPanelPage = () => {
   const { storyId } = useParams();
   const { user } = useAuth();
   const { currentStory, goToPanel } = useStory();
-  const { showSuccess, showError } = useNotification();
+  const { showError } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
   const hasRestoredState = useRef(false);
@@ -130,7 +130,7 @@ const StoryPanelPage = () => {
     return [];
   };
 
-  const handleRequestHint = async (riddleId) => {
+  const _handleRequestHint = async (riddleId) => {
     try {
       const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
       setCurrentHint(data);
