@@ -130,16 +130,6 @@ const StoryPanelPage = () => {
     return [];
   };
 
-  const _handleRequestHint = async (riddleId) => {
-    try {
-      const data = await execute(() => hintApi.getHint(user.id, storyId, riddleId, 1));
-      setCurrentHint(data);
-      setShowHintModal(true);
-    } catch (_error) {
-      showError('Failed to get hint');
-    }
-  };
-
   const handleNextPanel = () => {
     if (currentPanelIndex < panels.length - 1) {
       const nextIndex = currentPanelIndex + 1;
