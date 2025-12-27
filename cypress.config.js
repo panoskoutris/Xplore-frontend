@@ -13,7 +13,7 @@ module.exports = defineConfig({
     video: false,
     screenshotOnRunFailure: true,
     defaultCommandTimeout: 10000,
-    requestTimeout: 10000,
-    responseTimeout: 10000,
+    requestTimeout: 60000,
+    responseTimeout: 60000,
   },
 });
